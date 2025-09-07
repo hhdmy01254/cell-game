@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞游戏 - 简易上传工具</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .step {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .code-block {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .copy-btn:hover {
+            background-color: #45a049;
+        }
+        .note {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .success {
+            color: #28a745;
+        }
+        .warning {
+            color: #ffc107;
+        }
+        .danger {
+            color: #dc3545;
+        }
+        .highlight {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .step-number {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #777;
+        }
+        .command-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            background-color: #f1f1f1;
+            border-radius: 4px 4px 0 0;
+            margin-right: 4px;
+        }
+        .tab.active {
+            background-color: white;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>细胞游戏 - 简易上传工具</h1>
+    <div class="container">
+        <p>这个工具提供了不依赖BAT文件的方式，帮助您将游戏项目上传到GitHub仓库。您只需要复制下面的命令，然后在命令提示符中运行即可。</p>
+    </div>
+
+    <h2>准备工作</h2>
+    <div class="container">
+        <ul>
+            <li>确保您已经安装了Git（从 <a href="https://git-scm.com/downloads" target="_blank">https://git-scm.com/downloads</a> 下载）</li>
+            <li>确保您已经在GitHub上创建了名为 <strong>cell-game</strong> 的仓库</li>
+            <li>准备好您的GitHub个人访问令牌（如果没有，请参考下方的创建指南）</li>
+        </ul>
+    </div>
+
+    <div class="highlight">
+        <p>根据您的截图，我发现您正在使用PowerShell环境。请确保选择正确的命令版本！</p>
+    </div>
+
+    <h2>上传步骤</h2>
+    
+    <div class="step">
+        <h3><span class="step-number">1</span>选择您的命令行环境</h3>
+        <div class="command-tabs">
+            <div class="tab active" onclick="switchTab('cmd', this)">命令提示符 (CMD)</div>
+            <div class="tab" onclick="switchTab('powershell', this)">PowerShell</div>
+        </div>
+        
+        <div id="cmd-tab" class="tab-content active">
+            <p>按下 <strong>Win + R</strong> 键，输入 <strong>cmd</strong>，然后按回车键。</p>
+        </div>
+        <div id="powershell-tab" class="tab-content">
+            <p>按下 <strong>Win + R</strong> 键，输入 <strong>powershell</strong>，然后按回车键。</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">2</span>导航到游戏项目目录</h3>
+        <div class="command-tabs">
+            <div class="tab active" onclick="switchTab('cmd', this)">命令提示符 (CMD)</div>
+            <div class="tab" onclick="switchTab('powershell', this)">PowerShell</div>
+        </div>
+        
+        <div id="cmd-tab" class="tab-content active">
+            <div class="code-block">
+                cd /d d:\game
+                <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+            </div>
+        </div>
+        <div id="powershell-tab" class="tab-content">
+            <div class="code-block">
+                cd d:\game
+                <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">3</span>创建.gitignore文件（如果不存在）</h3>
+        <div class="command-tabs">
+            <div class="tab active" onclick="switchTab('cmd', this)">命令提示符 (CMD)</div>
+            <div class="tab" onclick="switchTab('powershell', this)">PowerShell</div>
+        </div>
+        
+        <div id="cmd-tab" class="tab-content active">
+            <div class="code-block">
+                echo # 日志文件^>^> .gitignore^&^&echo *.log^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 依赖目录^>^> .gitignore^&^&echo node_modules/^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 操作系统文件^>^> .gitignore^&^&echo .DS_Store^>^> .gitignore^&^&echo Thumbs.db^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 编辑器文件^>^> .gitignore^&^&echo .idea/^>^> .gitignore^&^&echo .vscode/^>^> .gitignore^&^&echo *.swp^>^> .gitignore^&^&echo *.swo^>^> .gitignore^&^&echo *~^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 构建输出^>^> .gitignore^&^&echo /build/^>^> .gitignore^&^&echo /dist/^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 环境变量^>^> .gitignore^&^&echo .env^>^> .gitignore^&^&echo .env.local^>^> .gitignore^&^&echo .env.development.local^>^> .gitignore^&^&echo .env.test.local^>^> .gitignore^&^&echo .env.production.local^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 临时文件^>^> .gitignore^&^&echo *.tmp^>^> .gitignore^&^&echo *.temp^>^> .gitignore^&^&echo .cache/^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 打包文件^>^> .gitignore^&^&echo *.zip^>^> .gitignore^&^&echo *.rar^>^> .gitignore^&^&echo *.7z^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 证书文件^>^> .gitignore^&^&echo *.pem^>^> .gitignore^&^&echo.^>^> .gitignore^&^&echo # 其他不需要提交的文件^>^> .gitignore^&^&echo *.bat^>^> .gitignore^&^&echo *.cmd^>^> .gitignore^&^&echo *.exe^>^> .gitignore^&^&echo *.pyc^>^> .gitignore^&^&echo *.pyo^>^> .gitignore^&^&echo __pycache__/^>^> .gitignore
+                <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+            </div>
+        </div>
+        <div id="powershell-tab" class="tab-content">
+            <div class="code-block">
+                # 首先检查是否已存在.gitignore文件
+                if (-not (Test-Path ".gitignore")) {
+                    # 创建.gitignore文件内容
+                    $gitignoreContent = @"
+# 日志文件
+*.log
+
+# 依赖目录
+node_modules/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 构建输出
+/build/
+/dist/
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# 打包文件
+*.zip
+*.rar
+*.7z
+
+# 证书文件
+*.pem
+
+# 其他不需要提交的文件
+*.bat
+*.cmd
+*.exe
+*.pyc
+*.pyo
+__pycache__/
+"@
+                    # 将内容写入.gitignore文件
+                    Set-Content -Path ".gitignore" -Value $gitignoreContent
+                    Write-Host "✓ .gitignore文件已创建" -ForegroundColor Green
+                } else {
+                    Write-Host "✓ .gitignore文件已存在，跳过创建" -ForegroundColor Green
+                }
+                <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+            </div>
+        </div>
+        <div class="note">
+            <strong>提示：</strong>这个命令会创建一个标准的.gitignore文件，如果您已经有这个文件，可以跳过此步骤。
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">4</span>初始化Git仓库</h3>
+        <div class="code-block">
+            git init
+            <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">5</span>添加所有文件到暂存区</h3>
+        <div class="code-block">
+            git add .
+            <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">6</span>提交更改</h3>
+        <div class="code-block">
+            git commit -m "Initial commit: 细胞游戏网站项目集合"
+            <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">7</span>连接到GitHub仓库</h3>
+        <div class="code-block">
+            git remote add origin https://github.com/hhdmy01254/cell-game.git
+            <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+        </div>
+        <div class="note">
+            <strong>注意：</strong>如果之前已经添加过远程仓库，请使用下面的命令：
+        </div>
+        <div class="code-block">
+            git remote set-url origin https://github.com/hhdmy01254/cell-game.git
+            <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+        </div>
+    </div>
+
+    <div class="step">
+        <h3><span class="step-number">8</span>推送到GitHub</h3>
+        <div class="code-block">
+            git push -u origin master
+            <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+        </div>
+        <div class="note">
+            <strong>重要提示：</strong>运行这个命令后，Git会提示您输入GitHub用户名和个人访问令牌。请输入您的GitHub用户名，然后输入您的个人访问令牌作为密码。
+        </div>
+    </div>
+
+    <h2>如何创建GitHub个人访问令牌</h2>
+    <div class="container">
+        <div class="highlight">
+            <p>GitHub现在推荐使用个人访问令牌而不是密码。请按照以下步骤创建个人访问令牌：</p>
+            <ol>
+                <li>打开浏览器，访问：<a href="https://github.com/settings/tokens" target="_blank">https://github.com/settings/tokens</a></li>
+                <li>点击页面右上角的 "Generate new token" 按钮</li>
+                <li>输入令牌名称（例如 "Cell Games Deployment"）</li>
+                <li>选择适当的权限（至少需要 "repo" 权限）</li>
+                <li>点击页面底部的 "Generate token" 按钮</li>
+                <li>复制生成的令牌并妥善保存，因为您之后将无法再次查看它</li>
+            </ol>
+        </div>
+    </div>
+
+    <h2>验证上传是否成功</h2>
+    <div class="container">
+        <p>上传完成后，您可以通过以下方式验证：</p>
+        <ol>
+            <li>打开浏览器，访问：<a href="https://github.com/hhdmy01254/cell-game" target="_blank">https://github.com/hhdmy01254/cell-game</a></li>
+            <li>刷新页面，检查是否所有游戏文件都已成功上传</li>
+            <li>确认 <code>index.html</code>、<code>game_collection.html</code> 以及其他游戏HTML文件都在仓库中</li>
+        </ol>
+    </div>
+
+    <h2>常见问题解决</h2>
+    <div class="container">
+        <div class="step">
+            <h3>Git提示找不到命令</h3>
+            <p>这意味着Git可能没有正确安装或没有添加到系统路径中。请重新安装Git，并确保在安装过程中勾选了 "Add Git to PATH" 选项。</p>
+        </div>
+        <div class="step">
+            <h3>推送失败提示权限问题</h3>
+            <p>请确保您输入的GitHub用户名和个人访问令牌是正确的，并且个人访问令牌具有足够的权限（至少需要 "repo" 权限）。</p>
+        </div>
+        <div class="step">
+            <h3>提示仓库已存在</h3>
+            <p>尝试使用以下命令先拉取最新代码，然后再次推送：</p>
+            <div class="code-block">
+                git pull --rebase origin master
+                <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+            </div>
+            <div class="code-block">
+                git push -u origin master
+                <button class="copy-btn" onclick="copyToClipboard(this)">复制</button>
+            </div>
+        </div>
+    </div>
+
+    <h2>下一步：Netlify部署</h2>
+    <div class="container">
+        <p>上传成功后，您可以继续进行Netlify部署。请参考以下文件：</p>
+        <ul>
+            <li><a href="NETLIFY_QUICK_START.md" target="_blank">NETLIFY_QUICK_START.md</a> - 快速部署指南</li>
+            <li><a href="NETLIFY_DEPLOYMENT_STEP_BY_STEP.md" target="_blank">NETLIFY_DEPLOYMENT_STEP_BY_STEP.md</a> - 详细部署步骤</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <p>祝您上传成功！如果您有任何问题，请参考 <a href="NO_BAT_UPLOAD_GUIDE.md" target="_blank">NO_BAT_UPLOAD_GUIDE.md</a> 文件获取更多帮助。</p>
+    </div>
+
+    <script>
+        function copyToClipboard(button) {
+            // 获取父元素（代码块）
+            const codeBlock = button.parentElement;
+            // 获取代码内容（去掉按钮的文本）
+            const code = codeBlock.innerText.replace(button.innerText, '').trim();
+            
+            // 创建临时文本区域
+            const textArea = document.createElement('textarea');
+            textArea.value = code;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            
+            // 选择并复制文本
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const originalText = button.innerText;
+                button.innerText = '已复制！';
+                button.style.backgroundColor = '#28a745';
+                
+                // 2秒后恢复原按钮状态
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.style.backgroundColor = '#4CAF50';
+                }, 2000);
+            } catch (err) {
+                console.error('复制失败:', err);
+                button.innerText = '复制失败';
+                button.style.backgroundColor = '#dc3545';
+            }
+            
+            // 清理临时文本区域
+            document.body.removeChild(textArea);
+        }
+        
+        function switchTab(tabId, tabElement) {
+            // 获取所有相同层级的tab和内容
+            const stepElement = tabElement.closest('.step');
+            const tabs = stepElement.querySelectorAll('.tab');
+            const tabContents = stepElement.querySelectorAll('.tab-content');
+            
+            // 移除所有active状态
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // 设置当前tab和内容为active
+            tabElement.classList.add('active');
+            stepElement.querySelector(`#${tabId}-tab`).classList.add('active');
+        }
+    </script>
+</body>
+</html>

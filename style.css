@@ -1,0 +1,278 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #0a0a0f;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+/* 游戏容器 */
+.game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+/* 游戏头部 */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #1a1a2e;
+    border-radius: 10px;
+    border: 2px solid #0f3460;
+}
+
+.game-header h1 {
+    color: #e94560;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.game-stats {
+    display: flex;
+    gap: 30px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.9em;
+    color: #a9a9a9;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+/* 游戏主体 */
+.game-body {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+}
+
+/* 游戏画布容器 */
+.game-canvas-container {
+    flex: 3;
+    background-color: #16213e;
+    border-radius: 10px;
+    padding: 20px;
+    border: 2px solid #0f3460;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#gameCanvas {
+    border: 3px solid #e94560;
+    border-radius: 5px;
+    background-color: #0f3460;
+}
+
+/* 游戏UI */
+.game-ui {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.inventory,
+.abilities,
+.quests {
+    background-color: #1a1a2e;
+    border-radius: 10px;
+    padding: 15px;
+    border: 2px solid #0f3460;
+}
+
+.inventory h3,
+.abilities h3,
+.quests h3 {
+    color: #e94560;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+/* 细胞器插槽 */
+.inventory-slots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.slot {
+    width: 100%;
+    height: 60px;
+    background-color: #0f3460;
+    border: 2px solid #16213e;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.slot:hover {
+    border-color: #e94560;
+    transform: scale(1.05);
+}
+
+.slot.has-item {
+    background-color: #1e5f74;
+}
+
+/* 能力按钮 */
+.ability-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ability-btn {
+    padding: 10px;
+    background-color: #0f3460;
+    border: 2px solid #16213e;
+    border-radius: 5px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ability-btn:hover:not(:disabled) {
+    background-color: #1e5f74;
+    border-color: #e94560;
+}
+
+.ability-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 任务列表 */
+.quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.quest-item {
+    padding: 10px;
+    background-color: #0f3460;
+    border-radius: 5px;
+    border-left: 4px solid #e94560;
+}
+
+.quest-item.completed {
+    background-color: #1e5f74;
+    border-left-color: #2ecc71;
+}
+
+/* 游戏底部 */
+.game-footer {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #1a1a2e;
+    border-radius: 10px;
+    border: 2px solid #0f3460;
+}
+
+.game-footer button {
+    padding: 12px 30px;
+    font-size: 1.1em;
+    background-color: #e94560;
+    border: none;
+    border-radius: 5px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.game-footer button:hover {
+    background-color: #d63031;
+    transform: scale(1.05);
+}
+
+.game-footer button:active {
+    transform: scale(0.95);
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f3460;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #e94560;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #d63031;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .game-body {
+        flex-direction: column;
+    }
+    
+    .game-ui {
+        flex-direction: row;
+    }
+    
+    .inventory,
+    .abilities,
+    .quests {
+        flex: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .game-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .game-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .game-ui {
+        flex-direction: column;
+    }
+    
+    .inventory-slots {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

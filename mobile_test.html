@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机测试游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .qrcode-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .copy-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        
+        .step-card:hover {
+            background-color: #f8fafc;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <div class="container mx-auto px-4 py-12 max-w-4xl">
+        <!-- 标题区域 -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">手机测试游戏</h1>
+            <p class="text-xl text-white/90 max-w-2xl mx-auto">
+                简单几步，用手机轻松体验游戏！无需复杂设置，告别访问失败问题
+            </p>
+        </div>
+        
+        <!-- 主要内容卡片 -->
+        <div class="card p-8 mb-12">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-4">扫描下方二维码访问游戏</h2>
+                <p class="text-gray-600">确保手机和电脑连接到<span class="font-semibold text-indigo-600">同一个WiFi网络</span></p>
+            </div>
+            
+            <!-- 二维码区域 -->
+            <div class="flex flex-col items-center justify-center mb-8">
+                <div class="qrcode-container mb-6">
+                    <div id="qrcode" class="w-64 h-64 animate-pulse-slow"></div>
+                </div>
+                
+                <!-- IP地址显示 -->
+                <div class="flex items-center gap-3 w-full max-w-md">
+                    <input type="text" id="ipAddress" class="flex-1 bg-gray-100 border border-gray-300 rounded-lg px-4 py-2 text-center font-mono" readonly>
+                    <button id="copyBtn" class="copy-btn bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg">
+                        复制
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 简单步骤 -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="step-card bg-gray-50 p-6 rounded-xl text-center">
+                    <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">连接WiFi</h3>
+                    <p class="text-sm text-gray-600">手机和电脑连接到同一个WiFi网络</p>
+                </div>
+                
+                <div class="step-card bg-gray-50 p-6 rounded-xl text-center">
+                    <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">扫描二维码</h3>
+                    <p class="text-sm text-gray-600">用手机相机或微信扫描上方二维码</p>
+                </div>
+                
+                <div class="step-card bg-gray-50 p-6 rounded-xl text-center">
+                    <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">开始体验</h3>
+                    <p class="text-sm text-gray-600">点击链接打开游戏，开始愉快体验</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 常见问题解答 -->
+        <div class="card p-8 mb-12">
+            <h2 class="text-2xl font-bold mb-6 text-center">常见问题解答</h2>
+            
+            <div class="space-y-4">
+                <div class="border-b border-gray-200 pb-4">
+                    <h3 class="font-semibold text-lg mb-2">为什么扫描二维码后无法访问？</h3>
+                    <p class="text-gray-600">请确认手机和电脑连接到同一个WiFi网络。如果仍有问题，可能是电脑防火墙阻止了访问，请尝试暂时关闭防火墙。</p>
+                </div>
+                
+                <div class="border-b border-gray-200 pb-4">
+                    <h3 class="font-semibold text-lg mb-2">可以在不同网络下测试吗？</h3>
+                    <p class="text-gray-600">局域网测试方法仅适用于同一WiFi网络环境。如果需要在不同网络测试，需要将游戏部署到公共服务器上。</p>
+                </div>
+                
+                <div class="border-b border-gray-200 pb-4">
+                    <h3 class="font-semibold text-lg mb-2">如何在手机上获得更好的体验？</h3>
+                    <p class="text-gray-600">访问游戏后，可以将其添加到手机主屏幕（iOS通过Safari分享菜单，Android通过Chrome菜单），获得接近原生应用的体验。</p>
+                </div>
+                
+                <div class="border-b border-gray-200 pb-4">
+                    <h3 class="font-semibold text-lg mb-2">为什么批处理文件(.bat)无法打开或运行？</h3>
+                    <p class="text-gray-600">可能的原因：1) 文件关联问题，请右键点击文件并选择"以管理员身份运行"；2) 文件编码问题，请确保文件使用ANSI编码保存；3) 系统安全设置阻止了批处理文件运行。</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-lg mb-2">测试过程中遇到其他问题怎么办？</h3>
+                    <p class="text-gray-600">请参考项目中的<a href="手机测试游戏指南.md" class="text-indigo-600 hover:underline">手机测试游戏指南.md</a>获取更详细的帮助信息。您也可以尝试使用本页面的二维码功能，无需运行批处理文件。</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 电脑工具辅助 -->
+        <div class="card p-8 mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-center">电脑工具辅助</h2>
+            <p class="text-center text-gray-600 mb-6">如果您在电脑上操作，可以使用以下便捷工具：</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
+                    <h3 class="font-semibold text-lg mb-3 text-indigo-700">手机测试助手</h3>
+                    <p class="text-gray-600 mb-4">分步骤引导您完成手机测试的全过程，适合新手使用。</p>
+                    <div class="flex justify-center">
+                        <a href="手机测试助手.bat" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            下载/运行工具
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
+                    <h3 class="font-semibold text-lg mb-3 text-green-700">显示局域网IP地址</h3>
+                    <p class="text-gray-600 mb-4">简单直接地显示您的局域网IP地址，快速获取访问链接。</p>
+                    <div class="flex justify-center">
+                        <a href="显示局域网IP地址.bat" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            下载/运行工具
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 备用访问方式 -->
+        <div class="card p-8">
+            <h2 class="text-2xl font-bold mb-4 text-center">备用访问方式</h2>
+            <p class="text-center text-gray-600 mb-6">如果二维码扫描失败，可以尝试以下备用方法：</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-gray-50 p-6 rounded-xl">
+                    <h3 class="font-semibold text-lg mb-3">方法一：使用游戏合集页面</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-600">
+                        <li>在手机浏览器中输入：<span id="collectionUrl" class="font-mono text-indigo-600"></span></li>
+                        <li>选择您想测试的游戏</li>
+                    </ol>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-xl">
+                    <h3 class="font-semibold text-lg mb-3">方法二：直接打开特定游戏</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-600">
+                        <li>青春守护者：<span id="youthGuardianUrl" class="font-mono text-indigo-600"></span></li>
+                        <li>细胞抗衰老模拟器：<span id="antiAgingUrl" class="font-mono text-indigo-600"></span></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载后执行
+        window.addEventListener('load', function() {
+            // 获取当前页面URL
+            const currentUrl = window.location.href;
+            const baseUrl = currentUrl.split('/').slice(0, 3).join('/');
+            const port = window.location.port ? ':' + window.location.port : '';
+            
+            // 创建访问URLs
+            const collectionUrl = baseUrl + '/game_collection.html';
+            const youthGuardianUrl = baseUrl + '/youth_guardian.html';
+            const antiAgingUrl = baseUrl + '/anti_aging_cell_game.html';
+            
+            // 显示URLs
+            document.getElementById('collectionUrl').textContent = collectionUrl;
+            document.getElementById('youthGuardianUrl').textContent = youthGuardianUrl;
+            document.getElementById('antiAgingUrl').textContent = antiAgingUrl;
+            
+            // 优先使用collectionUrl生成二维码
+            generateQRCode(collectionUrl);
+            
+            // 设置IP地址输入框的值
+            document.getElementById('ipAddress').value = collectionUrl;
+            
+            // 添加复制按钮点击事件
+            document.getElementById('copyBtn').addEventListener('click', function() {
+                const ipInput = document.getElementById('ipAddress');
+                ipInput.select();
+                ipInput.setSelectionRange(0, 99999); // 移动设备兼容性
+                
+                try {
+                    document.execCommand('copy');
+                    const originalText = this.textContent;
+                    this.textContent = '已复制！';
+                    this.classList.add('bg-green-600');
+                    
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.classList.remove('bg-green-600');
+                    }, 2000);
+                } catch (err) {
+                    console.error('复制失败:', err);
+                }
+            });
+        });
+        
+        // 生成二维码函数
+        function generateQRCode(url) {
+            const qrcodeContainer = document.getElementById('qrcode');
+            if (qrcodeContainer) {
+                try {
+                    // 使用qrcode-generator库生成二维码
+                    const typeNumber = 0; // 自动检测
+                    const errorCorrectionLevel = 'H'; // 高纠错级别
+                    const qr = qrcode(typeNumber, errorCorrectionLevel);
+                    qr.addData(url);
+                    qr.make();
+                    
+                    // 创建二维码图片，设置高分辨率
+                    const qrImage = qr.createImgTag(8, 0); // 8倍大小，无边距
+                    qrcodeContainer.innerHTML = qrImage;
+                } catch (err) {
+                    console.error('生成二维码失败:', err);
+                    qrcodeContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full text-gray-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <p>二维码生成失败</p>
+                            <p class="text-xs mt-1">请手动输入网址</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

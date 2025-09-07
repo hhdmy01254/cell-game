@@ -1,0 +1,21 @@
+{
+  "name": "cell-life-rpg",
+  "version": "1.0.0",
+  "description": "一个细胞运作生命角色扮演游戏",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -o",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "game",
+    "rpg",
+    "cell",
+    "life"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

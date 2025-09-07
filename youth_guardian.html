@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青春守护者 - 细胞抗衰老养成游戏</title>
+    <link rel="stylesheet" href="youth_guardian_style.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 顶部导航 -->
+        <header class="game-header">
+            <h1>青春守护者</h1>
+            <div class="user-info">
+                <span id="level-display">等级: 1</span>
+                <span id="nickname">我的细胞乐园</span>
+                <span id="online-friends">好友: 0</span>
+            </div>
+        </header>
+
+        <!-- 主要游戏区域 -->
+        <main class="game-main">
+            <!-- 左侧信息面板 -->
+            <aside class="info-panel">
+                <!-- 年龄与健康状态 -->
+                <div class="status-card">
+                    <h3>细胞状态</h3>
+                    <div class="age-display">
+                        <span class="age-label">当前年龄:</span>
+                        <span id="current-age" class="age-value">20岁</span>
+                    </div>
+                    <div class="health-bars">
+                        <div class="bar-item">
+                            <label>细胞活力</label>
+                            <div class="progress-bar">
+                                <div id="vitality-bar" class="progress-fill" style="width: 90%;"></div>
+                            </div>
+                            <span id="vitality-value">90/100</span>
+                        </div>
+                        <div class="bar-item">
+                            <label>胶原蛋白</label>
+                            <div class="progress-bar">
+                                <div id="collagen-bar" class="progress-fill" style="width: 85%;"></div>
+                            </div>
+                            <span id="collagen-value">85/100</span>
+                        </div>
+                        <div class="bar-item">
+                            <label>抗氧化力</label>
+                            <div class="progress-bar">
+                                <div id="antioxidant-bar" class="progress-fill" style="width: 80%;"></div>
+                            </div>
+                            <span id="antioxidant-value">80/100</span>
+                        </div>
+                        <div class="bar-item">
+                            <label>DNA修复力</label>
+                            <div class="progress-bar">
+                                <div id="dna-bar" class="progress-fill" style="width: 75%;"></div>
+                            </div>
+                            <span id="dna-value">75/100</span>
+                        </div>
+                        <div class="bar-item">
+                            <label>代谢水平</label>
+                            <div class="progress-bar">
+                                <div id="metabolism-bar" class="progress-fill" style="width: 88%;"></div>
+                            </div>
+                            <span id="metabolism-value">88/100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 资源与道具 -->
+                <div class="resources-card">
+                    <h3>美丽资源</h3>
+                    <div class="resources-grid">
+                        <div class="resource-item">
+                            <span class="resource-icon">✨</span>
+                            <span class="resource-name">青春能量</span>
+                            <span id="youth-energy" class="resource-value">100</span>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-icon">💧</span>
+                            <span class="resource-name">水分因子</span>
+                            <span id="moisture" class="resource-value">200</span>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-icon">🌿</span>
+                            <span class="resource-name">植物精华</span>
+                            <span id="essence" class="resource-value">50</span>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-icon">💎</span>
+                            <span class="resource-name">美丽钻石</span>
+                            <span id="diamonds" class="resource-value">10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 每日任务 -->
+                <div class="daily-tasks">
+                    <h3>每日美丽任务</h3>
+                    <ul class="tasks-list">
+                        <li class="task-item">
+                            <span class="task-check"><input type="checkbox" disabled></span>
+                            <span class="task-text">完成3次细胞护理</span>
+                            <span class="task-reward">+20青春能量</span>
+                        </li>
+                        <li class="task-item">
+                            <span class="task-check"><input type="checkbox" disabled></span>
+                            <span class="task-text">收集10个水分因子</span>
+                            <span class="task-reward">+5植物精华</span>
+                        </li>
+                        <li class="task-item">
+                            <span class="task-check"><input type="checkbox" disabled></span>
+                            <span class="task-text">进行1次深度修复</span>
+                            <span class="task-reward">+2美丽钻石</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- 中央细胞可视化区域 -->
+            <div class="cell-visualization">
+                <canvas id="cellCanvas" width="600" height="600"></canvas>
+                <div class="cell-stats">
+                    <span id="cell-count">细胞数量: 100</span>
+                    <span id="healthy-percentage">健康度: 95%</span>
+                    <span id="age-speed">衰老速度: 0.5x</span>
+                </div>
+            </div>
+
+            <!-- 右侧操作面板 -->
+            <aside class="action-panel">
+                <!-- 护理操作 -->
+                <div class="care-actions">
+                    <h3>细胞护理</h3>
+                    <div class="action-buttons">
+                        <button id="hydrate-btn" class="action-btn">
+                            <span class="btn-icon">💧</span>
+                            <span class="btn-text">补水保湿</span>
+                            <span class="btn-cost">10水分因子</span>
+                        </button>
+                        <button id="nourish-btn" class="action-btn">
+                            <span class="btn-icon">🌿</span>
+                            <span class="btn-text">营养滋养</span>
+                            <span class="btn-cost">5植物精华</span>
+                        </button>
+                        <button id="protect-btn" class="action-btn">
+                            <span class="btn-icon">🛡️</span>
+                            <span class="btn-text">抗氧化保护</span>
+                            <span class="btn-cost">15青春能量</span>
+                        </button>
+                        <button id="repair-btn" class="action-btn">
+                            <span class="btn-icon">🔧</span>
+                            <span class="btn-text">DNA修复</span>
+                            <span class="btn-cost">20青春能量</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 高级护理 -->
+                <div class="advanced-care">
+                    <h3>高级护理</h3>
+                    <div class="special-actions">
+                        <button id="collagen-boost-btn" class="special-btn">
+                            <span class="btn-icon">💉</span>
+                            <span class="btn-text">胶原蛋白注入</span>
+                            <span class="btn-cost">3美丽钻石</span>
+                        </button>
+                        <button id="detox-btn" class="special-btn">
+                            <span class="btn-icon">🧹</span>
+                            <span class="btn-text">细胞排毒</span>
+                            <span class="btn-cost">25青春能量</span>
+                        </button>
+                        <button id="regeneration-btn" class="special-btn">
+                            <span class="btn-icon">✨</span>
+                            <span class="btn-text">细胞再生</span>
+                            <span class="btn-cost">5美丽钻石</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 成长与进化 -->
+                <div class="evolution-panel">
+                    <h3>细胞进化</h3>
+                    <div class="evolution-tree">
+                        <div class="evolution-node active">
+                            <span class="node-icon">🥚</span>
+                            <span class="node-text">基础细胞</span>
+                        </div>
+                        <div class="evolution-node locked">
+                            <span class="node-icon">🌱</span>
+                            <span class="node-text">活力细胞</span>
+                            <span class="node-requirement">等级5解锁</span>
+                        </div>
+                        <div class="evolution-node locked">
+                            <span class="node-icon">🌸</span>
+                            <span class="node-text">青春细胞</span>
+                            <span class="node-requirement">等级10解锁</span>
+                        </div>
+                        <div class="evolution-node locked">
+                            <span class="node-icon">💎</span>
+                            <span class="node-text">钻石细胞</span>
+                            <span class="node-requirement">等级20解锁</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 穴位护理面板 -->
+                <div class="acupoint-panel">
+                    <h3>中医穴位护理</h3>
+                    <div class="acupoint-intro">
+                        <p>点击穴位进行护理，激活青春能量，延缓细胞衰老</p>
+                    </div>
+                    <div class="acupoints-grid">
+                        <div class="acupoint-item" data-acupoint="zusanli" data-effect="collagen" data-value="8">
+                            <span class="acupoint-icon">👣</span>
+                            <span class="acupoint-name">足三里</span>
+                            <span class="acupoint-desc">胶原蛋白+8%</span>
+                            <span class="acupoint-cooldown" id="cooldown-zusanli">
+                                冷却: <span>0</span>秒
+                            </span>
+                        </div>
+                        <div class="acupoint-item" data-acupoint="taixi" data-effect="moisture" data-value="8">
+                            <span class="acupoint-icon">👣</span>
+                            <span class="acupoint-name">太溪穴</span>
+                            <span class="acupoint-desc">水分+8%</span>
+                            <span class="acupoint-cooldown" id="cooldown-taixi">
+                                冷却: <span>0</span>秒
+                            </span>
+                        </div>
+                        <div class="acupoint-item" data-acupoint="guanyuan" data-effect="vitality" data-value="8">
+                            <span class="acupoint-icon">🩺</span>
+                            <span class="acupoint-name">关元穴</span>
+                            <span class="acupoint-desc">活力+8%</span>
+                            <span class="acupoint-cooldown" id="cooldown-guanyuan">
+                                冷却: <span>0</span>秒
+                            </span>
+                        </div>
+                        <div class="acupoint-item" data-acupoint="yongquan" data-effect="antioxidant" data-value="8">
+                            <span class="acupoint-icon">👣</span>
+                            <span class="acupoint-name">涌泉穴</span>
+                            <span class="acupoint-desc">抗氧化+8%</span>
+                            <span class="acupoint-cooldown" id="cooldown-yongquan">
+                                冷却: <span>0</span>秒
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技能升级面板 -->
+                <div class="skills-panel">
+                    <h3>技能升级</h3>
+                    <div class="skill-points-display">
+                        <span id="skill-points">可用技能点: 0</span>
+                    </div>
+                    <div class="skills-grid">
+                        <div class="skill-item">
+                            <span class="skill-icon">⚡</span>
+                            <span class="skill-name">活力增强</span>
+                            <span id="vitality-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="vitalityBoost">升级</button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-icon">💉</span>
+                            <span class="skill-name">胶原蛋白增强</span>
+                            <span id="collagen-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="collagenBoost">升级</button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-icon">🛡️</span>
+                            <span class="skill-name">抗氧化增强</span>
+                            <span id="antioxidant-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="antioxidantBoost">升级</button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-icon">🔧</span>
+                            <span class="skill-name">DNA修复增强</span>
+                            <span id="dna-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="dnaRepairBoost">升级</button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-icon">🔥</span>
+                            <span class="skill-name">代谢增强</span>
+                            <span id="metabolism-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="metabolismBoost">升级</button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-icon">✨</span>
+                            <span class="skill-name">资源生成增强</span>
+                            <span id="resource-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="resourceGeneration">升级</button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-icon">🧬</span>
+                            <span class="skill-name">细胞生产增强</span>
+                            <span id="cell-skill-level" class="skill-level">等级: 0</span>
+                            <button class="skill-upgrade-btn" data-skill="cellProduction">升级</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 底部操作栏 -->
+        <footer class="game-footer">
+            <div class="navigation-tabs">
+                <button id="home-tab" class="nav-tab active">首页</button>
+                <button id="wardrobe-tab" class="nav-tab">细胞衣橱</button>
+                <button id="social-tab" class="nav-tab">好友圈</button>
+                <button id="shop-tab" class="nav-tab">美丽商店</button>
+                <button id="settings-tab" class="nav-tab">设置</button>
+            </div>
+        </footer>
+
+        <!-- 弹出层 -->
+        <div id="message-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3 id="modal-title">消息提示</h3>
+                <p id="modal-message">操作成功！</p>
+                <button id="modal-close" class="modal-btn">确定</button>
+            </div>
+        </div>
+
+        <div id="reward-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>🎉 获得奖励！</h3>
+                <div id="reward-content" class="reward-content">
+                    <!-- 奖励内容将动态填充 -->
+                </div>
+                <button id="reward-close" class="modal-btn">领取</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="youth_guardian.js"></script>
+</body>
+</html>

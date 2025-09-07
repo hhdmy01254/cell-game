@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netlify部署助手 - 细胞游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .step-card {
+            border-left: 4px solid #4caf50;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        .step-card.current {
+            border-left: 4px solid #2196f3;
+            background-color: rgba(33, 150, 243, 0.05);
+        }
+        .code-block {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+        }
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .copy-button:hover {
+            background-color: #5a6268;
+        }
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        .progress-step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .progress-step.completed {
+            background-color: #4caf50;
+            color: white;
+        }
+        .progress-step.current {
+            background-color: #2196f3;
+            color: white;
+            transform: scale(1.1);
+        }
+        .progress-step.pending {
+            background-color: #e9ecef;
+            color: #6c757d;
+        }
+        .progress-line {
+            flex: 1;
+            height: 4px;
+            background-color: #e9ecef;
+            transition: background-color 0.3s ease;
+        }
+        .progress-line.completed {
+            background-color: #4caf50;
+        }
+        .svg-example {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body class="py-12">
+    <div class="container">
+        <div class="card p-8 mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Netlify部署助手</h1>
+            <p class="text-gray-600 mb-8">根据您当前在Netlify界面的位置，本助手将引导您完成游戏网站的部署过程。</p>
+        </div>
+        
+        <!-- 进度指示器 -->
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex flex-col items-center">
+                <div class="progress-step completed">1</div>
+                <span class="mt-2 text-sm font-medium text-gray-600">连接Git</span>
+            </div>
+            <div class="progress-line completed"></div>
+            <div class="flex flex-col items-center">
+                <div class="progress-step current">2</div>
+                <span class="mt-2 text-sm font-medium text-gray-600">选择仓库</span>
+            </div>
+            <div class="progress-line pending"></div>
+            <div class="flex flex-col items-center">
+                <div class="progress-step pending">3</div>
+                <span class="mt-2 text-sm font-medium text-gray-600">配置部署</span>
+            </div>
+            <div class="progress-line pending"></div>
+            <div class="flex flex-col items-center">
+                <div class="progress-step pending">4</div>
+                <span class="mt-2 text-sm font-medium text-gray-600">完成部署</span>
+            </div>
+        </div>
+        
+        <!-- 步骤1：连接Git提供商（已完成） -->
+        <div class="step-card card p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <span class="inline-block w-8 h-8 rounded-full bg-green-500 text-white text-center leading-8 mr-2">1</span>
+                连接Git提供商（已完成）
+            </h2>
+            <p class="text-gray-600 mb-4">您已经成功连接了GitHub账户。</p>
+        </div>
+        
+        <!-- 步骤2：选择仓库（当前步骤） -->
+        <div class="step-card card p-6 mb-8 current">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <span class="inline-block w-8 h-8 rounded-full bg-blue-500 text-white text-center leading-8 mr-2">2</span>
+                选择仓库（当前步骤）
+            </h2>
+            <p class="text-gray-600 mb-4">在Netlify界面上，您需要选择要部署的GitHub仓库：</p>
+            
+            <!-- 界面示例 -->
+            <div class="svg-example p-4 mb-6">
+                <svg width="100%" height="300" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 顶部导航 -->
+                    <rect x="0" y="0" width="800" height="40" fill="#f5f5f5" stroke="#e0e0e0"/>
+                    <rect x="0" y="0" width="267" height="40" fill="#2196f3" stroke="#1976d2"/>
+                    <text x="133.5" y="25" font-family="Arial" font-size="16" text-anchor="middle" fill="white">选择仓库</text>
+                    
+                    <!-- 搜索框 -->
+                    <rect x="50" y="70" width="700" height="40" rx="4" fill="white" stroke="#e0e0e0"/>
+                    <text x="70" y="95" font-family="Arial" font-size="14" fill="#9e9e9e">搜索您的仓库...</text>
+                    
+                    <!-- 仓库列表 -->
+                    <rect x="50" y="130" width="700" height="120" fill="white" stroke="#e0e0e0" rx="4"/>
+                    
+                    <!-- 仓库项 -->
+                    <rect x="60" y="140" width="680" height="35" fill="#e3f2fd" stroke="#bbdefb" rx="2"/>
+                    <text x="80" y="162" font-family="Arial" font-size="16" font-weight="bold" fill="#1565c0">您的用户名/cell-games</text>
+                    <text x="80" y="185" font-family="Arial" font-size="14" fill="#616161">细胞游戏网站项目</text>
+                    <rect x="60" y="190" width="680" height="35" fill="white" stroke="#e0e0e0" rx="2"/>
+                    <text x="80" y="212" font-family="Arial" font-size="16" font-weight="bold" fill="#616161">其他仓库</text>
+                </svg>
+            </div>
+            
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                <p class="text-blue-700 font-medium">当前操作：</p>
+                <p class="text-blue-600">在搜索框中输入您的游戏项目仓库名称，然后点击选择它。</p>
+            </div>
+            
+            <!-- 如果没有仓库，提供创建仓库的代码 -->
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-gray-800 mb-2">如果您还没有Git仓库，可以使用以下命令创建：</h3>
+                <div class="relative">
+                    <div class="code-block">
+                        cd d:\game<br>
+                        git init<br>
+                        git add .<br>
+                        git commit -m "Initial commit"
+                    </div>
+                    <button class="copy-button" onclick="copyToClipboard(this)">复制</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 步骤3：配置项目和部署 -->
+        <div class="step-card card p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <span class="inline-block w-8 h-8 rounded-full bg-gray-300 text-gray-600 text-center leading-8 mr-2">3</span>
+                配置项目和部署
+            </h2>
+            <p class="text-gray-600 mb-4">选择仓库后，进入配置页面：</p>
+            
+            <!-- 界面示例 -->
+            <div class="svg-example p-4 mb-6">
+                <svg width="100%" height="400" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 顶部导航 -->
+                    <rect x="0" y="0" width="800" height="40" fill="#f5f5f5" stroke="#e0e0e0"/>
+                    <rect x="267" y="0" width="266" height="40" fill="#2196f3" stroke="#1976d2"/>
+                    <text x="400" y="25" font-family="Arial" font-size="16" text-anchor="middle" fill="white">配置项目</text>
+                    
+                    <!-- 配置表单 -->
+                    <rect x="50" y="70" width="700" height="300" fill="white" stroke="#e0e0e0" rx="4"/>
+                    
+                    <!-- 构建命令 -->
+                    <text x="70" y="110" font-family="Arial" font-size="14" fill="#616161">构建命令</text>
+                    <rect x="70" y="120" width="660" height="40" rx="4" fill="white" stroke="#e0e0e0"/>
+                    <text x="90" y="145" font-family="Arial" font-size="14" fill="#9e9e9e">（留空）</text>
+                    
+                    <!-- 发布目录 -->
+                    <text x="70" y="180" font-family="Arial" font-size="14" fill="#616161">发布目录</text>
+                    <rect x="70" y="190" width="660" height="40" rx="4" fill="white" stroke="#e0e0e0"/>
+                    <text x="90" y="215" font-family="Arial" font-size="14" fill="#9e9e9e">. （根目录）</text>
+                    
+                    <!-- 环境变量 -->
+                    <text x="70" y="250" font-family="Arial" font-size="14" fill="#616161">环境变量</text>
+                    <rect x="70" y="260" width="660" height="40" rx="4" fill="white" stroke="#e0e0e0"/>
+                    <text x="90" y="285" font-family="Arial" font-size="14" fill="#9e9e9e">（暂无）</text>
+                    
+                    <!-- 部署按钮 -->
+                    <rect x="500" y="330" width="220" height="50" rx="4" fill="#4caf50" stroke="#388e3c"/>
+                    <text x="610" y="360" font-family="Arial" font-size="18" font-weight="bold" text-anchor="middle" fill="white">Deploy site</text>
+                </svg>
+            </div>
+            
+            <div class="bg-green-50 border-l-4 border-green-500 p-4">
+                <p class="text-green-700 font-medium">配置要点：</p>
+                <ul class="list-disc pl-5 text-green-600 space-y-1">
+                    <li><strong>构建命令</strong>：留空（纯静态HTML项目不需要构建）</li>
+                    <li><strong>发布目录</strong>：设置为 <code>.</code> （表示根目录）</li>
+                    <li><strong>环境变量</strong>：不需要设置</li>
+                    <li>点击 <strong>Deploy site</strong> 按钮开始部署</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 步骤4：完成部署 -->
+        <div class="step-card card p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <span class="inline-block w-8 h-8 rounded-full bg-gray-300 text-gray-600 text-center leading-8 mr-2">4</span>
+                完成部署
+            </h2>
+            <p class="text-gray-600 mb-4">部署完成后，您将看到：</p>
+            
+            <!-- 界面示例 -->
+            <div class="svg-example p-4 mb-6">
+                <svg width="100%" height="250" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 顶部导航 -->
+                    <rect x="0" y="0" width="800" height="40" fill="#f5f5f5" stroke="#e0e0e0"/>
+                    <rect x="533" y="0" width="267" height="40" fill="#2196f3" stroke="#1976d2"/>
+                    <text x="666" y="25" font-family="Arial" font-size="16" text-anchor="middle" fill="white">部署完成</text>
+                    
+                    <!-- 结果区域 -->
+                    <rect x="50" y="70" width="700" height="150" fill="white" stroke="#e0e0e0" rx="4"/>
+                    
+                    <!-- 成功消息 -->
+                    <circle cx="80" cy="105" r="15" fill="#4caf50"/>
+                    <path d="M75 100 L82 107 L90 95" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="105" y="110" font-family="Arial" font-size="18" font-weight="bold" fill="#4caf50">部署成功！</text>
+                    
+                    <!-- 域名信息 -->
+                    <text x="80" y="150" font-family="Arial" font-size="14" fill="#616161">您的网站现在可以通过以下地址访问：</text>
+                    <text x="80" y="180" font-family="Arial" font-size="16" font-weight="bold" fill="#1565c0">your-site-name.netlify.app</text>
+                </svg>
+            </div>
+            
+            <div class="bg-purple-50 border-l-4 border-purple-500 p-4">
+                <p class="text-purple-700 font-medium">后续操作：</p>
+                <ul class="list-disc pl-5 text-purple-600 space-y-1">
+                    <li>点击生成的Netlify子域名，测试网站是否正常运行</li>
+                    <li>配置自定义域名（如果您有自己的域名）</li>
+                    <li>使用 <code>domain_test_tool.html</code> 全面测试您的网站</li>
+                    <li>分享您的游戏网站给朋友和家人</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 常见问题 -->
+        <div class="card p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">常见问题</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-gray-800 mb-2">问题：找不到我的仓库怎么办？</h3>
+                    <p class="text-gray-600">确保您的游戏项目已经上传到GitHub，并且您已经在Netlify上授权访问该仓库。如果还是找不到，可以尝试刷新页面或重新连接GitHub账户。</p>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-gray-800 mb-2">问题：部署失败了怎么办？</h3>
+                    <p class="text-gray-600">查看部署日志，寻找具体的错误信息。对于纯静态HTML项目，通常是因为构建命令不正确或发布目录设置错误。尝试清除构建命令，只设置发布目录为<code>.</code>。</p>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-gray-800 mb-2">问题：网站可以访问，但游戏无法正常运行？</h3>
+                    <p class="text-gray-600">检查游戏文件中的JavaScript错误和资源路径。确保所有的CSS、JS和图片文件都能正确加载。可以使用浏览器的开发者工具（F12）查看控制台错误。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 复制到剪贴板功能
+        function copyToClipboard(button) {
+            const codeBlock = button.parentElement.querySelector('.code-block');
+            const text = codeBlock.innerText.replace(/<br>/g, '\n');
+            
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '已复制！';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = '复制';
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+            });
+        }
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 20,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

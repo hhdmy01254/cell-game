@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神经链接 | 科技感刺激游戏体验</title>
+    <link rel="stylesheet" href="tech_style.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 游戏启动界面 -->
+        <div id="start-screen" class="screen">
+            <div class="neon-title">神经链接</div>
+            <div class="subtitle">NEURAL LINK</div>
+            <div class="tech-description">
+                <p>2147年，人类意识已能接入量子网络</p>
+                <p>你的任务是抵御病毒入侵，保护核心服务器</p>
+                <p>在数字世界中，速度与反应是生存的关键</p>
+            </div>
+            <button id="start-button" class="neon-button">启动链接</button>
+            <div class="tech-footer">加载中... 系统自检完成</div>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="game-screen" class="screen hidden">
+            <!-- 游戏状态栏 -->
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-label">核心能量</span>
+                    <div class="energy-bar">
+                        <div id="energy-level" class="energy-level"></div>
+                    </div>
+                    <span id="energy-value" class="status-value">100%</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">防御系统</span>
+                    <div class="shield-bar">
+                        <div id="shield-level" class="shield-level"></div>
+                    </div>
+                    <span id="shield-value" class="status-value">100%</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">得分</span>
+                    <span id="score" class="status-value score">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">等级</span>
+                    <span id="level" class="status-value">1</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">技能冷却</span>
+                    <div class="cooldown-bar">
+                        <div id="cooldown-level" class="cooldown-level"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏画布 -->
+            <div class="canvas-container">
+                <canvas id="game-canvas" width="1200" height="700"></canvas>
+                <!-- 游戏效果层 -->
+                <div class="game-effects"></div>
+                <!-- 网格背景 -->
+                <div class="grid-background"></div>
+            </div>
+
+            <!-- 游戏控制区 -->
+            <div class="control-panel">
+                <div class="weapon-selection">
+                    <button class="weapon-btn active" data-weapon="laser">
+                        <span class="weapon-icon">◉</span>
+                        <span class="weapon-name">量子激光</span>
+                    </button>
+                    <button class="weapon-btn" data-weapon="missile">
+                        <span class="weapon-icon">◈</span>
+                        <span class="weapon-name">追踪导弹</span>
+                    </button>
+                    <button class="weapon-btn" data-weapon="emp">
+                        <span class="weapon-icon">▣</span>
+                        <span class="weapon-name">EMP脉冲</span>
+                    </button>
+                </div>
+                <div class="special-ability">
+                    <button id="ultimate-btn" class="ultimate-btn">
+                        <span class="ability-icon">⚡</span>
+                        <span class="ability-name">神经过载</span>
+                        <span id="ultimate-cooldown" class="cooldown-text">0%</span>
+                    </button>
+                </div>
+                <div class="game-controls">
+                    <button id="pause-button" class="control-btn">
+                        <span class="control-icon">⏸</span>
+                    </button>
+                    <button id="restart-button" class="control-btn">
+                        <span class="control-icon">↻</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 信息提示区 -->
+            <div class="info-panel">
+                <div id="message-display" class="message-display"></div>
+                <div id="combo-display" class="combo-display hidden">
+                    <span class="combo-text">连击</span>
+                    <span id="combo-count" class="combo-count">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 暂停界面 -->
+        <div id="pause-screen" class="screen hidden">
+            <div class="pause-menu">
+                <div class="neon-subtitle">系统暂停</div>
+                <button id="resume-button" class="neon-button">继续链接</button>
+                <button id="restart-menu-button" class="neon-button">重启任务</button>
+                <button id="quit-button" class="neon-button">断开链接</button>
+            </div>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div id="game-over-screen" class="screen hidden">
+            <div class="game-over-menu">
+                <div class="neon-title">链接中断</div>
+                <div class="game-stats">
+                    <p>最终得分: <span id="final-score">0</span></p>
+                    <p>达到等级: <span id="final-level">1</span></p>
+                    <p>病毒消灭: <span id="viruses-killed">0</span></p>
+                    <p>最高连击: <span id="highest-combo">0</span></p>
+                </div>
+                <button id="play-again-button" class="neon-button">重新接入</button>
+                <button id="back-to-menu-button" class="neon-button">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏脚本 -->
+    <script src="tech_game.js"></script>
+</body>
+</html>

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞王国 - 官方网站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 使用备用CDN链接 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5', // 主色调：深紫色
+                        secondary: '#EC4899', // 辅助色：粉红色
+                        accent: '#10B981', // 强调色：绿色
+                        dark: '#1F2937', // 深色
+                        light: '#F9FAFB', // 浅色
+                        cell: '#3B82F6', // 细胞主题色：蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .bg-gradient-cell {
+                background: linear-gradient(135deg, #3B82F6 0%, #4F46E5 100%);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .section-padding {
+                padding-top: clamp(3rem, 10vh, 8rem);
+                padding-bottom: clamp(3rem, 10vh, 8rem);
+            }
+            .hero-height {
+                min-height: calc(100vh - 64px);
+            }
+            .game-card-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light text-dark">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed w-full bg-white/90 backdrop-blur-sm z-50 transition-all duration-300 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" class="flex items-center space-x-2">
+                        <svg class="h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="#EEF2FF"/>
+                            <path d="M12 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span class="text-xl font-bold text-primary">细胞王国</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-dark hover:text-primary font-medium transition-colors">首页</a>
+                    <a href="#games" class="text-dark hover:text-primary font-medium transition-colors">游戏合集</a>
+                    <a href="#features" class="text-dark hover:text-primary font-medium transition-colors">特色内容</a>
+                    <a href="#about" class="text-dark hover:text-primary font-medium transition-colors">关于我们</a>
+                    <a href="#contact" class="text-dark hover:text-primary font-medium transition-colors">联系方式</a>
+                </div>
+                <div class="flex items-center md:hidden">
+                    <button id="menu-toggle" class="text-dark hover:text-primary">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 space-y-3">
+                <a href="#home" class="block py-2 text-dark hover:text-primary font-medium transition-colors">首页</a>
+                <a href="#games" class="block py-2 text-dark hover:text-primary font-medium transition-colors">游戏合集</a>
+                <a href="#features" class="block py-2 text-dark hover:text-primary font-medium transition-colors">特色内容</a>
+                <a href="#about" class="block py-2 text-dark hover:text-primary font-medium transition-colors">关于我们</a>
+                <a href="#contact" class="block py-2 text-dark hover:text-primary font-medium transition-colors">联系方式</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero区域 -->
+    <section id="home" class="pt-16 hero-height bg-gradient-cell text-white flex items-center">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="max-w-3xl">
+                <h1 class="text-[clamp(2.5rem,8vw,4.5rem)] font-bold leading-tight text-shadow mb-6">
+                    探索奇妙的<br><span class="text-secondary">细胞王国</span>
+                </h1>
+                <p class="text-[clamp(1rem,3vw,1.25rem)] text-white/90 mb-8 max-w-2xl">
+                    欢迎来到细胞王国官方网站！这里汇集了我们精心开发的各类细胞主题游戏，带你在游戏中探索生命科学的奥秘，寓教于乐，趣味无穷。
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#games" class="px-6 py-3 bg-white text-primary font-semibold rounded-full shadow-lg hover:shadow-xl transition-all">
+                        探索游戏
+                    </a>
+                    <a href="#about" class="px-6 py-3 bg-transparent border-2 border-white text-white font-semibold rounded-full hover:bg-white/10 transition-all">
+                        了解更多
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 游戏合集 -->
+    <section id="games" class="section-padding bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.875rem,5vw,3rem)] font-bold mb-4">我们的游戏合集</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">探索我们精心打造的细胞主题游戏，融合科学教育与趣味玩法，让学习变得更加生动有趣。</p>
+            </div>
+            
+            <div class="game-card-grid">
+                <!-- 游戏卡片1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="h-48 bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
+                        <svg class="h-24 w-24 text-white opacity-80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="2"/>
+                            <path d="M9 12H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">细胞系统连连看</h3>
+                        <p class="text-gray-600 mb-4">一款寓教于乐的连连看游戏，通过配对不同的细胞器来学习细胞生物学知识。</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">教育 | 休闲</span>
+                            <button class="text-primary hover:text-primary/80 font-medium flex items-center gap-1">
+                                游玩 <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="h-48 bg-gradient-to-r from-green-500 to-teal-600 flex items-center justify-center">
+                        <svg class="h-24 w-24 text-white opacity-80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                            <path d="M8 12L10 14L14 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">细胞抗衰老模拟器</h3>
+                        <p class="text-gray-600 mb-4">模拟细胞衰老过程，通过合理的资源管理和决策，延缓细胞衰老，延长细胞寿命。</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">模拟 | 策略</span>
+                            <button class="text-primary hover:text-primary/80 font-medium flex items-center gap-1">
+                                游玩 <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="h-48 bg-gradient-to-r from-red-500 to-orange-600 flex items-center justify-center">
+                        <svg class="h-24 w-24 text-white opacity-80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+                            <path d="M6 10H18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 14H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="18" cy="12" r="2" stroke="currentColor" stroke-width="2" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">细胞泡泡堂</h3>
+                        <p class="text-gray-600 mb-4">经典泡泡堂玩法与细胞世界的完美结合，控制你的细胞角色，放置炸弹击败对手。</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">动作 | 竞技</span>
+                            <button class="text-primary hover:text-primary/80 font-medium flex items-center gap-1">
+                                游玩 <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片4 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="h-48 bg-gradient-to-r from-purple-500 to-pink-600 flex items-center justify-center">
+                        <svg class="h-24 w-24 text-white opacity-80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2"/>
+                            <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 2V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 20V22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M4.93 4.93L6.34 6.34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M17.66 17.66L19.07 19.07" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M2 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M20 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M4.93 19.07L6.34 17.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M17.66 6.34L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">细胞斗地主</h3>
+                        <p class="text-gray-600 mb-4">传统斗地主玩法与细胞生物学的创新结合，通过细胞器卡牌进行游戏，寓教于乐。</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">卡牌 | 策略</span>
+                            <button class="text-primary hover:text-primary/80 font-medium flex items-center gap-1">
+                                游玩 <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="game_collection.html" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-semibold rounded-full shadow-md hover:bg-primary/90 transition-all">
+                    查看全部游戏 <i class="fa fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 特色内容 -->
+    <section id="features" class="section-padding bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.875rem,5vw,3rem)] font-bold mb-4">我们的特色</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">了解细胞王国游戏系列的独特优势，为什么我们的游戏能够在众多游戏中脱颖而出。</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 特色1 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-graduation-cap text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">寓教于乐</h3>
+                    <p class="text-gray-600">将科学知识巧妙融入游戏玩法，让玩家在享受游戏乐趣的同时，学习细胞生物学知识。</p>
+                </div>
+                
+                <!-- 特色2 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-mobile text-2xl text-accent"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">全平台兼容</h3>
+                    <p class="text-gray-600">支持PC、手机、平板等多种设备，无需安装，直接通过浏览器即可畅玩所有游戏。</p>
+                </div>
+                
+                <!-- 特色3 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-paint-brush text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">精美画面</h3>
+                    <p class="text-gray-600">采用现代化的UI设计和精美的SVG图标，为玩家带来视觉上的愉悦体验。</p>
+                </div>
+                
+                <!-- 特色4 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-users text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">适合全年龄段</h3>
+                    <p class="text-gray-600">无论是学生、教师还是对生物学感兴趣的大众，都能从中获得知识和乐趣。</p>
+                </div>
+                
+                <!-- 特色5 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-cogs text-2xl text-accent"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">持续更新</h3>
+                    <p class="text-gray-600">我们不断优化游戏体验，添加新内容和新玩法，为玩家带来持续的新鲜感。</p>
+                </div>
+                
+                <!-- 特色6 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-heart text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">科学严谨</h3>
+                    <p class="text-gray-600">所有游戏中的科学内容都经过精心验证，确保知识的准确性和教育价值。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="section-padding bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-[clamp(1.875rem,5vw,3rem)] font-bold mb-6">关于细胞王国</h2>
+                    <p class="text-gray-600 mb-6">细胞王国是一个专注于将科学教育与游戏娱乐相结合的项目。我们的团队由热爱游戏和科学的专业人士组成，致力于开发既有趣又有教育意义的游戏产品。</p>
+                    <p class="text-gray-600 mb-6">我们相信，学习不应该是枯燥的，通过游戏的方式可以让知识的获取变得更加轻松和愉快。因此，我们将细胞生物学这一复杂的科学领域，转化为通俗易懂、生动有趣的游戏体验。</p>
+                    <p class="text-gray-600 mb-8">未来，我们将继续开发更多类型的科学主题游戏，覆盖更广泛的学科领域，为用户带来更多精彩的学习体验。</p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#contact" class="px-6 py-3 bg-primary text-white font-semibold rounded-full shadow-md hover:bg-primary/90 transition-all">
+                            联系我们
+                        </a>
+                        <a href="#games" class="px-6 py-3 bg-transparent border-2 border-primary text-primary font-semibold rounded-full hover:bg-primary/5 transition-all">
+                            探索游戏
+                        </a>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-blue-100 rounded-full opacity-50"></div>
+                    <div class="absolute -bottom-10 -right-10 w-60 h-60 bg-purple-100 rounded-full opacity-50"></div>
+                    <div class="relative z-10 bg-gradient-to-br from-primary/10 to-secondary/10 p-8 rounded-2xl border border-gray-100 shadow-lg">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-primary mb-2">17+</div>
+                                <div class="text-gray-600">游戏作品</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-secondary mb-2">50K+</div>
+                                <div class="text-gray-600">潜在玩家</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-accent mb-2">9+</div>
+                                <div class="text-gray-600">科学主题</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-dark mb-2">∞</div>
+                                <div class="text-gray-600">无限可能</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系方式 -->
+    <section id="contact" class="section-padding bg-gradient-cell text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.875rem,5vw,3rem)] font-bold mb-4">联系我们</h2>
+                <p class="text-white/80 max-w-2xl mx-auto">如有任何问题、建议或合作意向，欢迎随时与我们联系。我们期待听到您的声音！</p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white text-dark rounded-2xl shadow-xl overflow-hidden">
+                    <div class="grid md:grid-cols-2">
+                        <div class="p-8">
+                            <h3 class="text-xl font-bold mb-6">发送消息</h3>
+                            <form id="contact-form">
+                                <div class="mb-4">
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="请输入您的姓名">
+                                </div>
+                                <div class="mb-4">
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+                                    <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="请输入您的邮箱">
+                                </div>
+                                <div class="mb-6">
+                                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">消息</label>
+                                    <textarea id="message" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors" placeholder="请输入您的消息"></textarea>
+                                </div>
+                                <button type="submit" class="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg shadow-md hover:bg-primary/90 transition-all">
+                                    发送消息
+                                </button>
+                            </form>
+                        </div>
+                        <div class="bg-gray-900 text-white p-8">
+                            <h3 class="text-xl font-bold mb-6">联系方式</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fa fa-envelope-o"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">邮箱</h4>
+                                        <p class="text-white/70">contact@cellkingdom.com</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fa fa-weixin"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">微信</h4>
+                                        <p class="text-white/70">CellKingdom</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fa fa-qq"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">QQ</h4>
+                                        <p class="text-white/70">1234567890</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fa fa-github"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">GitHub</h4>
+                                        <p class="text-white/70">github.com/cellkingdom</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-8">
+                                <h4 class="font-medium mb-3">关注我们</h4>
+                                <div class="flex space-x-4">
+                                    <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                                        <i class="fa fa-weibo"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                                        <i class="fa fa-weixin"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                                        <i class="fa fa-github"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                                        <i class="fa fa-youtube-play"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <svg class="h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="#EEF2FF"/>
+                            <path d="M12 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span class="text-xl font-bold text-white">细胞王国</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">探索奇妙的细胞世界，在游戏中学习科学知识。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-weibo text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-weixin text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-github text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-youtube-play text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">快速链接</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#games" class="text-gray-400 hover:text-white transition-colors">游戏合集</a></li>
+                        <li><a href="#features" class="text-gray-400 hover:text-white transition-colors">特色内容</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-colors">关于我们</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">联系方式</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">游戏分类</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">连连看系列</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">模拟类游戏</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">动作类游戏</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">卡牌类游戏</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">教育类游戏</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">订阅更新</h4>
+                    <p class="text-gray-400 mb-4">订阅我们的邮件，获取最新游戏和活动信息。</p>
+                    <form class="flex">
+                        <input type="email" placeholder="您的邮箱" class="px-4 py-2 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary w-full text-gray-800">
+                        <button type="submit" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-r-lg transition-colors">
+                            <i class="fa fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-500 mb-4 md:mb-0">© 2023 细胞王国. 保留所有权利.</p>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-500 hover:text-gray-400 transition-colors text-sm">隐私政策</a>
+                    <a href="#" class="text-gray-500 hover:text-gray-400 transition-colors text-sm">使用条款</a>
+                    <a href="#" class="text-gray-500 hover:text-gray-400 transition-colors text-sm">Cookie政策</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('shadow-sm');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('shadow-sm');
+            }
+        });
+
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动端菜单
+                mobileMenu.classList.add('hidden');
+                
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80, // 考虑导航栏高度
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // 表单提交处理
+        const contactForm = document.getElementById('contact-form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // 这里可以添加表单验证和提交逻辑
+                alert('感谢您的留言！我们会尽快回复您。');
+                contactForm.reset();
+            });
+        }
+
+        // 游戏卡片点击事件
+        document.querySelectorAll('.card-hover button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const gameName = this.closest('.card-hover').querySelector('h3').textContent;
+                // 根据游戏名称跳转到对应的游戏页面
+                let gameUrl = '';
+                switch(gameName) {
+                    case '细胞系统连连看':
+                        gameUrl = 'cell_organelle_matching.html';
+                        break;
+                    case '细胞抗衰老模拟器':
+                        gameUrl = 'anti_aging_cell_game.html';
+                        break;
+                    case '细胞泡泡堂':
+                        gameUrl = 'cell_bomberman.html';
+                        break;
+                    case '细胞斗地主':
+                        gameUrl = 'cell_poker.html';
+                        break;
+                    default:
+                        gameUrl = 'game_collection.html';
+                }
+                window.location.href = gameUrl;
+            });
+        });
+    </script>
+</body>
+</html>

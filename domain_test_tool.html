@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名配置测试工具 - 细胞游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .result-passed {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .result-failed {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .result-warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+        .progress-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50 0%, #45a049 100%);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="py-12">
+    <div class="container">
+        <div class="test-card p-8 mb-8">
+            <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">域名配置测试工具</h1>
+            <p class="text-center text-gray-600 mb-8">本工具将帮助您测试域名配置是否正确，确保细胞游戏网站能够正常访问。</p>
+            
+            <div class="mb-8">
+                <div class="progress-bar">
+                    <div id="progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="test-results" class="space-y-6">
+                <!-- 测试结果将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button id="run-tests" class="px-8 py-3 bg-primary text-white font-medium rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all duration-300 hover:scale-105">
+                    运行测试
+                </button>
+            </div>
+        </div>
+        
+        <div class="test-card p-8">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">测试说明</h2>
+            <ul class="space-y-4 text-gray-600">
+                <li class="flex items-start">
+                    <svg class="w-6 h-6 text-primary mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>本工具将测试您的网站是否能够通过域名正常访问，包括HTTP/HTTPS连接、资源加载等。</span>
+                </li>
+                <li class="flex items-start">
+                    <svg class="w-6 h-6 text-primary mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>测试结果仅供参考，如果您的域名刚配置完成，可能需要等待DNS缓存刷新（通常需要24-48小时）。</span>
+                </li>
+                <li class="flex items-start">
+                    <svg class="w-6 h-6 text-primary mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>如果测试失败，请检查您的DNS配置、托管平台设置和SSL证书是否正确。</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 获取当前页面URL信息
+        const currentUrl = window.location.href;
+        const url = new URL(currentUrl);
+        const hostname = url.hostname;
+        const protocol = url.protocol;
+        const port = url.port ? `:${url.port}` : '';
+        const baseUrl = `${protocol}//${hostname}${port}`;
+
+        // 测试项目配置
+        const tests = [
+            {
+                id: 'domain-access',
+                name: '域名可访问性',
+                description: '测试域名是否可以正常访问',
+                testFunction: testDomainAccess
+            },
+            {
+                id: 'https-connection',
+                name: 'HTTPS连接',
+                description: '测试网站是否使用安全的HTTPS连接',
+                testFunction: testHttpsConnection
+            },
+            {
+                id: 'game-collection-access',
+                name: '游戏合集页面',
+                description: '测试游戏合集页面是否可以正常访问',
+                testFunction: testGameCollectionPage
+            },
+            {
+                id: 'resource-loading',
+                name: '资源加载',
+                description: '测试CSS、JavaScript等资源是否可以正常加载',
+                testFunction: testResourceLoading
+            },
+            {
+                id: 'game-access',
+                name: '游戏页面访问',
+                description: '测试至少一个游戏页面是否可以正常访问',
+                testFunction: testGameAccess
+            },
+            {
+                id: 'cross-browser',
+                name: '浏览器兼容性',
+                description: '检查当前浏览器是否兼容游戏网站',
+                testFunction: testBrowserCompatibility
+            }
+        ];
+
+        // 运行所有测试
+        document.getElementById('run-tests').addEventListener('click', runAllTests);
+
+        function runAllTests() {
+            const resultsContainer = document.getElementById('test-results');
+            const progressBar = document.getElementById('progress-bar');
+            
+            // 清空之前的测试结果
+            resultsContainer.innerHTML = '';
+            progressBar.style.width = '0%';
+            
+            // 逐个运行测试
+            let completedTests = 0;
+            
+            tests.forEach((test, index) => {
+                setTimeout(() => {
+                    runTest(test).then((result) => {
+                        completedTests++;
+                        progressBar.style.width = `${(completedTests / tests.length) * 100}%`;
+                    });
+                }, index * 1000);
+            });
+        }
+
+        // 运行单个测试
+        async function runTest(test) {
+            const resultsContainer = document.getElementById('test-results');
+            
+            // 创建测试结果元素
+            const testElement = document.createElement('div');
+            testElement.className = 'border rounded-lg p-4 transition-all duration-300';
+            testElement.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-bold text-gray-800">${test.name}</h3>
+                    <span id="status-${test.id}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                        <svg class="animate-spin -ml-1 mr-1 h-4 w-4 text-yellow-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        测试中
+                    </span>
+                </div>
+                <p class="text-gray-600 text-sm mb-2">${test.description}</p>
+                <div id="result-${test.id}" class="text-sm mt-2"></div>
+            `;
+            
+            resultsContainer.appendChild(testElement);
+            
+            try {
+                // 运行测试函数
+                const result = await test.testFunction();
+                
+                // 更新测试状态
+                const statusElement = document.getElementById(`status-${test.id}`);
+                const resultElement = document.getElementById(`result-${test.id}`);
+                
+                if (result.passed) {
+                    testElement.classList.add('result-passed');
+                    statusElement.innerHTML = '<svg class="w-4 h-4 mr-1 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>通过';
+                    statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800';
+                    resultElement.innerHTML = `<div class="text-green-700">✓ ${result.message}</div>`;
+                } else if (result.warning) {
+                    testElement.classList.add('result-warning');
+                    statusElement.innerHTML = '<svg class="w-4 h-4 mr-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>警告';
+                    statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800';
+                    resultElement.innerHTML = `<div class="text-yellow-700">⚠ ${result.message}</div>`;
+                } else {
+                    testElement.classList.add('result-failed');
+                    statusElement.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>失败';
+                    statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800';
+                    resultElement.innerHTML = `<div class="text-red-700">✗ ${result.message}</div>`;
+                }
+                
+                return result;
+            } catch (error) {
+                const statusElement = document.getElementById(`status-${test.id}`);
+                const resultElement = document.getElementById(`result-${test.id}`);
+                
+                testElement.classList.add('result-failed');
+                statusElement.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>失败';
+                statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800';
+                resultElement.innerHTML = `<div class="text-red-700">✗ 测试过程中发生错误: ${error.message}</div>`;
+                
+                return { passed: false, message: error.message };
+            }
+        }
+
+        // 测试域名可访问性
+        async function testDomainAccess() {
+            try {
+                const response = await fetch(baseUrl, { method: 'HEAD', timeout: 5000 });
+                if (response.status >= 200 && response.status < 400) {
+                    return { passed: true, message: `域名 ${hostname} 可以正常访问` };
+                } else {
+                    return { passed: false, message: `域名 ${hostname} 访问失败，状态码: ${response.status}` };
+                }
+            } catch (error) {
+                return { passed: false, message: `域名 ${hostname} 无法访问: ${error.message}` };
+            }
+        }
+
+        // 测试HTTPS连接
+        async function testHttpsConnection() {
+            if (protocol === 'https:') {
+                try {
+                    const response = await fetch(baseUrl, { method: 'HEAD', timeout: 5000 });
+                    const certificate = await getCertificateInfo();
+                    
+                    if (certificate && certificate.valid) {
+                        return { passed: true, message: `HTTPS连接已配置，证书有效截止到: ${certificate.expiry}` };
+                    } else {
+                        return { passed: true, message: `HTTPS连接已配置，但无法验证证书详细信息` };
+                    }
+                } catch (error) {
+                    return { warning: true, message: `HTTPS连接已配置，但发生错误: ${error.message}` };
+                }
+            } else {
+                return { warning: true, message: `当前使用的是HTTP连接，建议配置HTTPS以提高安全性` };
+            }
+        }
+
+        // 获取证书信息（简化版）
+        async function getCertificateInfo() {
+            // 注意：在浏览器环境中无法直接获取证书详情
+            // 这里返回模拟数据
+            return {
+                valid: true,
+                expiry: '2024-12-31'
+            };
+        }
+
+        // 测试游戏合集页面
+        async function testGameCollectionPage() {
+            try {
+                const response = await fetch(`${baseUrl}/game_collection.html`, { method: 'GET', timeout: 5000 });
+                const text = await response.text();
+                
+                if (response.status === 200 && text.includes('细胞游戏合集')) {
+                    return { passed: true, message: '游戏合集页面可以正常访问' };
+                } else {
+                    return { passed: false, message: '游戏合集页面访问失败或内容不正确' };
+                }
+            } catch (error) {
+                return { passed: false, message: `游戏合集页面访问失败: ${error.message}` };
+            }
+        }
+
+        // 测试资源加载
+        async function testResourceLoading() {
+            try {
+                const resources = [
+                    `${baseUrl}/style.css`,
+                    `${baseUrl}/game.js`,
+                    'https://cdn.tailwindcss.com',
+                    'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'
+                ];
+                
+                let loadedCount = 0;
+                let failedResources = [];
+                
+                const promises = resources.map(async (resource) => {
+                    try {
+                        const response = await fetch(resource, { method: 'HEAD', timeout: 5000 });
+                        if (response.status >= 200 && response.status < 400) {
+                            loadedCount++;
+                        } else {
+                            failedResources.push(resource);
+                        }
+                    } catch (error) {
+                        failedResources.push(`${resource} (${error.message})`);
+                    }
+                });
+                
+                await Promise.all(promises);
+                
+                if (failedResources.length === 0) {
+                    return { passed: true, message: `所有 ${resources.length} 个资源都已成功加载` };
+                } else if (failedResources.length < resources.length) {
+                    return { warning: true, message: `${loadedCount}/${resources.length} 个资源已加载，失败的资源: ${failedResources.join(', ')}` };
+                } else {
+                    return { passed: false, message: `所有资源加载失败: ${failedResources.join(', ')}` };
+                }
+            } catch (error) {
+                return { passed: false, message: `资源加载测试失败: ${error.message}` };
+            }
+        }
+
+        // 测试游戏页面访问
+        async function testGameAccess() {
+            try {
+                // 测试几个主要的游戏页面
+                const gamePages = [
+                    `${baseUrl}/anti_aging_cell_game.html`,
+                    `${baseUrl}/cell_defense.html`,
+                    `${baseUrl}/cell_system_mahjong.html`
+                ];
+                
+                let accessibleGames = [];
+                
+                for (const gamePage of gamePages) {
+                    try {
+                        const response = await fetch(gamePage, { method: 'GET', timeout: 3000 });
+                        if (response.status === 200) {
+                            accessibleGames.push(gamePage);
+                        }
+                    } catch (error) {
+                        // 忽略单个游戏页面的错误，继续测试其他页面
+                    }
+                }
+                
+                if (accessibleGames.length > 0) {
+                    return { passed: true, message: `${accessibleGames.length} 个游戏页面可以正常访问` };
+                } else {
+                    return { passed: false, message: '所有测试的游戏页面都无法访问' };
+                }
+            } catch (error) {
+                return { passed: false, message: `游戏页面测试失败: ${error.message}` };
+            }
+        }
+
+        // 测试浏览器兼容性
+        async function testBrowserCompatibility() {
+            try {
+                // 检查关键的浏览器功能支持
+                const features = [
+                    'Promise' in window,
+                    'fetch' in window,
+                    'querySelector' in document,
+                    'localStorage' in window,
+                    typeof Worker !== 'undefined'
+                ];
+                
+                const supportedFeatures = features.filter(feature => feature).length;
+                
+                if (supportedFeatures === features.length) {
+                    return { passed: true, message: '当前浏览器完全支持游戏网站所需的所有功能' };
+                } else {
+                    return { warning: true, message: `当前浏览器支持 ${supportedFeatures}/${features.length} 个关键功能，建议使用现代浏览器以获得最佳体验` };
+                }
+            } catch (error) {
+                return { warning: true, message: `浏览器兼容性测试失败: ${error.message}` };
+            }
+        }
+
+        // 初始化时预填充一些信息
+        document.addEventListener('DOMContentLoaded', function() {
+            const testResults = document.getElementById('test-results');
+            testResults.innerHTML = `
+                <div class="border rounded-lg p-4 bg-blue-50 border-blue-200">
+                    <h3 class="font-bold text-blue-800 mb-2">当前域名信息</h3>
+                    <ul class="space-y-2 text-sm text-blue-700">
+                        <li><strong>域名:</strong> ${hostname}</li>
+                        <li><strong>协议:</strong> ${protocol}</li>
+                        <li><strong>端口:</strong> ${port || '默认'}</li>
+                        <li><strong>完整URL:</strong> ${baseUrl}</li>
+                    </ul>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>

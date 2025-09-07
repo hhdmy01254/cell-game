@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单的.gitignore文件生成器</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .gitignore-content {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+            margin: 10px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .copy-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .copy-btn:hover {
+            background-color: #45a049;
+        }
+        .note {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .success {
+            color: #28a745;
+        }
+        .steps {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .steps ol {
+            margin-top: 10px;
+        }
+        .steps li {
+            margin-bottom: 8px;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>简单的.gitignore文件生成器</h1>
+    <div class="container">
+        <p>这个工具提供了一个标准的.gitignore文件内容，适用于大多数前端项目和游戏项目。您只需要复制下面的内容，然后创建或粘贴到您的.gitignore文件中即可。</p>
+    </div>
+
+    <div class="steps">
+        <h2>如何使用</h2>
+        <ol>
+            <li>点击下方的"复制内容"按钮</li>
+            <li>在文件管理器中，导航到您的项目文件夹（d:\game）</li>
+            <li>右键点击空白处，选择"新建" -> "文本文档"</li>
+            <li>将文件命名为 <strong>.gitignore</strong>（注意前面的点和没有.txt扩展名）</li>
+            <li>右键点击这个文件，选择"编辑"</li>
+            <li>将复制的内容粘贴到文件中</li>
+            <li>保存文件并关闭编辑器</li>
+        </ol>
+    </div>
+
+    <h2>.gitignore文件内容</h2>
+    <pre id="gitignoreContent" class="gitignore-content"># 日志文件
+*.log
+
+# 依赖目录
+node_modules/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 构建输出
+/build/
+/dist/
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# 打包文件
+*.zip
+*.rar
+*.7z
+
+# 证书文件
+*.pem
+
+# 其他不需要提交的文件
+*.bat
+*.cmd
+*.exe
+*.pyc
+*.pyo
+__pycache__/
+</pre>
+
+    <button class="copy-btn" onclick="copyGitignoreContent()">复制内容</button>
+    <p id="copyStatus" style="margin-top: 10px;"></p>
+
+    <div class="note">
+        <strong>提示：</strong>如果您已经有.gitignore文件，可以打开它并将上面的内容追加到文件末尾，或者根据需要修改现有内容。
+    </div>
+
+    <div class="footer">
+        <p>这个工具非常简单，不需要运行任何脚本。如果您需要更多帮助，请参考 <a href="NO_BAT_UPLOAD_GUIDE.md">NO_BAT_UPLOAD_GUIDE.md</a> 或 <a href="POWERSHELL_UPLOAD_GUIDE.md">POWERSHELL_UPLOAD_GUIDE.md</a> 文件。</p>
+    </div>
+
+    <script>
+        function copyGitignoreContent() {
+            // 获取.gitignore内容
+            const content = document.getElementById('gitignoreContent').innerText;
+            
+            // 创建临时文本区域
+            const textArea = document.createElement('textarea');
+            textArea.value = content;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            
+            // 选择并复制文本
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const statusElement = document.getElementById('copyStatus');
+                statusElement.innerText = '✓ 内容已成功复制到剪贴板！';
+                statusElement.className = 'success';
+                
+                // 3秒后清除提示
+                setTimeout(() => {
+                    statusElement.innerText = '';
+                    statusElement.className = '';
+                }, 3000);
+            } catch (err) {
+                console.error('复制失败:', err);
+                const statusElement = document.getElementById('copyStatus');
+                statusElement.innerText = '✗ 复制失败，请手动选择并复制内容。';
+                statusElement.className = 'error';
+            }
+            
+            // 清理临时文本区域
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>

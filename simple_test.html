@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单测试</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #game-container {
+            text-align: center;
+        }
+        canvas {
+            border: 2px solid #333;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>简单泡泡堂测试</h1>
+        <canvas id="test-canvas" width="400" height="400"></canvas>
+        <div>
+            <button id="start-btn">开始游戏</button>
+            <button id="pause-btn">暂停</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM已加载');
+            
+            // 获取DOM元素
+            const canvas = document.getElementById('test-canvas');
+            const ctx = canvas.getContext('2d');
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            
+            console.log('Canvas:', canvas);
+            console.log('Start button:', startBtn);
+            console.log('Pause button:', pauseBtn);
+            
+            // 游戏状态
+            let isRunning = false;
+            let player = {
+                x: 200,
+                y: 200,
+                size: 20,
+                speed: 2
+            };
+            
+            // 绑定事件
+            if (startBtn) {
+                startBtn.addEventListener('click', function() {
+                    isRunning = true;
+                    gameLoop();
+                    console.log('游戏开始');
+                });
+            }
+            
+            if (pauseBtn) {
+                pauseBtn.addEventListener('click', function() {
+                    isRunning = false;
+                    console.log('游戏暂停');
+                });
+            }
+            
+            // 键盘控制
+            const keys = {};
+            window.addEventListener('keydown', function(e) {
+                keys[e.key] = true;
+            });
+            
+            window.addEventListener('keyup', function(e) {
+                keys[e.key] = false;
+            });
+            
+            // 更新游戏状态
+            function update() {
+                if (!isRunning) return;
+                
+                // 移动控制
+                if (keys['ArrowUp'] || keys['w'] || keys['W']) player.y -= player.speed;
+                if (keys['ArrowDown'] || keys['s'] || keys['S']) player.y += player.speed;
+                if (keys['ArrowLeft'] || keys['a'] || keys['A']) player.x -= player.speed;
+                if (keys['ArrowRight'] || keys['d'] || keys['D']) player.x += player.speed;
+                
+                // 边界检查
+                player.x = Math.max(player.size, Math.min(canvas.width - player.size, player.x));
+                player.y = Math.max(player.size, Math.min(canvas.height - player.size, player.y));
+            }
+            
+            // 渲染游戏
+            function render() {
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 绘制玩家
+                ctx.fillStyle = '#00aaff';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 绘制一些障碍物
+                ctx.fillStyle = '#333';
+                for (let i = 0; i < 5; i++) {
+                    for (let j = 0; j < 5; j++) {
+                        if ((i + j) % 3 === 0) {
+                            ctx.fillRect(i * 80, j * 80, 40, 40);
+                        }
+                    }
+                }
+            }
+            
+            // 游戏主循环
+            function gameLoop() {
+                update();
+                render();
+                
+                if (isRunning) {
+                    requestAnimationFrame(gameLoop);
+                }
+            }
+            
+            // 初始渲染
+            render();
+        });
+    </script>
+</body>
+</html>

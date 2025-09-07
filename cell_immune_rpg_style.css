@@ -1,0 +1,396 @@
+/* 细胞免疫RPG游戏样式 */
+
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3a8a 0%, #111827 100%);
+    color: #f3f4f6;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* 游戏容器 */
+.game-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+}
+
+/* 游戏标题和状态 */
+.game-header {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.game-header h1 {
+    text-align: center;
+    color: #60a5fa;
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+}
+
+.player-stats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.player-stats span {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #f3f4f6;
+}
+
+.player-stats span span {
+    color: #60a5fa;
+    margin-left: 5px;
+}
+
+/* 主游戏区域 */
+.main-area {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 20px;
+    min-height: 70vh;
+}
+
+/* 战斗区域 */
+.battle-area {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+#battle-canvas {
+    width: 100%;
+    height: 500px;
+    background: radial-gradient(circle, #111827 0%, #1f2937 100%);
+    border-radius: 10px;
+    border: 2px solid #3b82f6;
+    margin-bottom: 15px;
+}
+
+/* 战斗信息日志 */
+.battle-info {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    height: 150px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#battle-log {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* 操作面板 */
+.action-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.action-panel h2 {
+    color: #60a5fa;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+/* 技能按钮 */
+.skills,
+.anti-aging-actions,
+.game-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.skill-btn,
+.action-btn,
+.control-btn {
+    padding: 12px 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+}
+
+.skill-btn {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.skill-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+}
+
+.action-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.action-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+}
+
+.control-btn {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.control-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* 属性面板 */
+.stats-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.stats-panel h2 {
+    color: #60a5fa;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+}
+
+.attributes,
+.equipment {
+    margin-bottom: 20px;
+}
+
+.attribute,
+.equipment-slot {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.attribute:last-child,
+.equipment-slot:last-child {
+    border-bottom: none;
+}
+
+.attribute span:last-child,
+.equipment-slot span:last-child {
+    color: #60a5fa;
+    font-weight: bold;
+}
+
+/* 成就列表 */
+.achievements ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.achievements li {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #d1d5db;
+}
+
+.achievements li:last-child {
+    border-bottom: none;
+}
+
+.new-achievement {
+    animation: achievement-glow 2s ease-in-out;
+    color: #fcd34d !important;
+    font-weight: bold;
+}
+
+@keyframes achievement-glow {
+    0%, 100% {
+        text-shadow: 0 0 5px #fcd34d;
+    }
+    50% {
+        text-shadow: 0 0 20px #fcd34d, 0 0 30px #fcd34d;
+    }
+}
+
+/* 升级模态框 */
+.level-up-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #1e3a8a 0%, #111827 100%);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    border: 2px solid #3b82f6;
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+}
+
+.modal-content h2 {
+    color: #60a5fa;
+    margin-bottom: 20px;
+    font-size: 2rem;
+}
+
+.modal-content p {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.stat-points {
+    margin: 20px 0;
+}
+
+.point-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.point-btn {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.point-btn:hover:not(:disabled) {
+    background: #2563eb;
+    transform: scale(1.1);
+}
+
+.confirm-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+}
+
+.confirm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .main-area {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .main-area {
+        grid-template-columns: 1fr;
+    }
+    
+    .player-stats {
+        gap: 15px;
+    }
+    
+    .skills,
+    .anti-aging-actions,
+    .game-controls {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-panel {
+        position: relative;
+        top: 0;
+    }
+    
+    #battle-canvas {
+        height: 400px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    
+    .game-header h1 {
+        font-size: 2rem;
+    }
+    
+    .player-stats {
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+    
+    #battle-canvas {
+        height: 300px;
+    }
+    
+    .modal-content {
+        padding: 30px 20px;
+    }
+}

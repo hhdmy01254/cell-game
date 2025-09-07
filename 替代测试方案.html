@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>替代测试方案 - 细胞游戏合集</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 简单图标系统 -->
+    <style>
+        /* 图标样式 */
+        .icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            stroke-width: 0;
+            stroke: currentColor;
+            fill: currentColor;
+        }
+        
+        /* 自定义图标类 */
+        .icon-star::after { content: "★"; }
+        .icon-mobile::after { content: "📱"; }
+        .icon-laptop::after { content: "💻"; }
+        .icon-wifi::after { content: "📶"; }
+        .icon-file::after { content: "📄"; }
+        .icon-game::after { content: "🎮"; }
+        .icon-check::after { content: "✓"; }
+        .icon-arrow-right::after { content: "→"; }
+        
+        /* 通用图标容器 */
+        .icon::after {
+            font-size: 16px;
+            line-height: 1;
+        }
+    </style>
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5e35b1',
+                        secondary: '#7e57c2',
+                        accent: '#ec407a',
+                        neutral: '#f8f9fa',
+                        success: '#66bb6a',
+                        warning: '#ffca28',
+                        info: '#29b6f6',
+                        light: '#f8f9fa',
+                        dark: '#212121'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 图片替换工具 - 解决picsum.photos图片无法加载的问题 -->
+    <script src="image_replacer.js"></script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .hover-scale {
+                transition: transform 0.3s ease;
+            }
+            .hover-scale:hover {
+                transform: scale(1.02);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <span class="text-2xl font-bold text-primary flex items-center">
+                    <i class="icon icon-mobile mr-2"></i>
+                    细胞游戏合集
+                </span>
+            </div>
+            <a href="game_collection.html" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-custom">
+                返回游戏合集
+            </a>
+        </div>
+    </nav>
+    
+    <!-- 主内容 -->
+    <main class="container mx-auto px-4 py-12">
+        <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- 头部 -->
+            <div class="bg-gradient-to-r from-primary to-secondary py-8 px-6 text-white text-center">
+                <h1 class="text-3xl font-bold mb-2">无需手机测试的替代方案</h1>
+                <p class="text-white/90">无法使用手机测试？别担心，我们提供多种替代方法！</p>
+            </div>
+            
+            <!-- 方案列表 -->
+            <div class="p-6">
+                <!-- 方案一 -->
+                <div class="mb-8 p-5 rounded-lg bg-blue-50 border-l-4 border-blue-500 transition-custom hover:shadow-md">
+                    <h2 class="text-xl font-bold text-blue-600 mb-3 flex items-center">
+                        <i class="icon icon-laptop mr-2"></i>
+                        方案一：使用电脑浏览器的手机模式
+                    </h2>
+                    <p class="text-gray-700 mb-4">在电脑上模拟手机环境，无需真实手机</p>
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li>打开Chrome浏览器</li>
+                            <li>按F12键打开开发者工具</li>
+                            <li>点击左上角手机图标切换到手机模式</li>
+                            <li>选择任意手机型号，浏览器会模拟手机屏幕尺寸和触摸行为</li>
+                            <li>访问 <a href="http://localhost:8080/game_collection.html" class="text-blue-600 underline hover:text-blue-800">http://localhost:8080/game_collection.html</a> 即可测试</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <!-- 方案二 -->
+                <div class="mb-8 p-5 rounded-lg bg-purple-50 border-l-4 border-purple-500 transition-custom hover:shadow-md">
+                    <h2 class="text-xl font-bold text-purple-600 mb-3 flex items-center">
+                        <i class="icon icon-file mr-2"></i>
+                        方案二：查看详细故障排除指南
+                    </h2>
+                    <p class="text-gray-700 mb-4">如果坚持要用手机测试，请查看详细的问题排查步骤</p>
+                    <a href="无需手机测试方案.md" class="inline-flex items-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        查看详细故障排除指南
+                    </a>
+                </div>
+                
+                <!-- 方案三 -->
+                <div class="mb-8 p-5 rounded-lg bg-green-50 border-l-4 border-green-500 transition-custom hover:shadow-md">
+                    <h2 class="text-xl font-bold text-green-600 mb-3 flex items-center">
+                        <i class="icon icon-game mr-2"></i>
+                        方案三：直接开始游戏
+                    </h2>
+                    <p class="text-gray-700 mb-4">如果不需要手机测试，可以直接在电脑上开始游戏</p>
+                    <a href="game_collection.html" class="inline-flex items-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                        返回游戏合集开始游戏
+                    </a>
+                </div>
+                
+                <!-- 额外提示 -->
+                <div class="p-5 rounded-lg bg-yellow-50 border border-yellow-200 mb-6">
+                    <h3 class="text-lg font-semibold text-yellow-700 mb-2">额外提示</h3>
+                    <p class="text-gray-700">如果您在测试过程中遇到任何问题，可以尝试以下方法：</p>
+                    <ul class="list-disc list-inside mt-2 text-gray-700 space-y-1">
+                        <li>重新启动您的浏览器</li>
+                        <li>清除浏览器缓存</li>
+                        <li>确保您的网络连接稳定</li>
+                        <li>尝试使用其他浏览器（推荐Chrome或Firefox）</li>
+                    </ul>
+                </div>
+                
+                <!-- 图片加载问题解决方案 -->
+                <div class="p-5 rounded-lg bg-amber-50 border-l-4 border-amber-500">
+                    <h3 class="text-lg font-semibold text-amber-700 mb-2">图片加载问题？</h3>
+                    <p class="text-gray-700 mb-3">如果您看到类似 <code class="bg-gray-100 px-2 py-1 rounded text-red-600">net::ERR_BLOCKED_BY_ORB</code> 的错误，说明图片服务被阻止了。</p>
+                    <a href="图片替代方案.html" class="inline-flex items-center px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        查看图片替代方案
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 底部 -->
+    <footer class="bg-dark text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-4">细胞游戏合集 - 科学与乐趣的完美融合</p>
+            <p class="text-white/70 text-sm">© 2023 细胞游戏团队. 保留所有权利.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "细胞系统连连看",
+  "short_name": "细胞连连看",
+  "start_url": "cell_system_mahjong.html",
+  "display": "standalone",
+  "background_color": "#43cea2",
+  "theme_color": "#185a9d",
+  "description": "一款结合连连看玩法和细胞生物学知识的教育游戏",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "http://localhost:8080/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false,
+  "scope": "/",
+  "orientation": "portrait-primary",
+  "categories": [
+    "education",
+    "games",
+    "entertainment"
+  ]
+}

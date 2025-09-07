@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增强版翻转式细胞连连看</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 10px;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            cursor: pointer;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            transform: rotateY(180deg);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .card.matched .card-back {
+            background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .organelle-info {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .organelle-info h3 {
+            color: #006064;
+            margin-bottom: 10px;
+        }
+
+        .organelle-info p {
+            color: #00838f;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: repeat(9, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(12, 1fr);
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>增强版翻转式细胞连连看</h1>
+            <p>翻转卡片匹配细胞器，学习细胞知识</p>
+        </div>
+        
+        <div class="game-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="score">0</div>
+                <div>分数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="time">60</div>
+                <div>时间</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="remaining">36</div>
+                <div>剩余</div>
+            </div>
+        </div>
+        
+        <div class="organelle-info" id="organelle-info">
+            <h3>细胞器信息</h3>
+            <p>点击卡片查看细胞器的详细信息</p>
+        </div>
+        
+        <div class="game-board" id="board"></div>
+        
+        <div class="game-controls">
+            <button id="restart-btn" class="control-btn">重新开始</button>
+            <button id="hint-btn" class="control-btn">提示</button>
+        </div>
+    </div>
+    
+    <div id="result-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="result-title">🎉 恭喜过关！</h2>
+            <p>最终得分: <span id="result-score">0</span></p>
+            <button id="play-again-btn" class="control-btn">再玩一次</button>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏状态
+        const gameState = {
+            board: [],
+            firstCard: null,
+            secondCard: null,
+            isChecking: false,
+            score: 0,
+            time: 60,
+            timer: null,
+            remaining: 36,
+            isGameOver: false
+        };
+        
+        // 扩展版细胞器数据，包含用户要求的所有细胞器
+        const organelles = [
+            {
+                id: 'nucleus', 
+                name: '细胞核', 
+                emoji: '🧬',
+                description: '细胞的控制中心，包含DNA，负责遗传信息的存储和表达。'
+            },
+            {
+                id: 'cytoplasm', 
+                name: '细胞质', 
+                emoji: '🔬',
+                description: '细胞核外、细胞膜内的半透明胶状物质，是细胞内许多生化反应的场所。'
+            },
+            {
+                id: 'centrosome', 
+                name: '中心体', 
+                emoji: '⚙️',
+                description: '由两个互相垂直的中心粒组成，参与细胞分裂过程中纺锤体的形成。'
+            },
+            {
+                id: 'ribosome', 
+                name: '核糖体', 
+                emoji: '🔧',
+                description: '蛋白质合成的场所，根据mRNA的指令组装氨基酸形成蛋白质。'
+            },
+            {
+                id: 'dna', 
+                name: '脱氧核苷酸', 
+                emoji: '🧬',
+                description: 'DNA的基本组成单位，包含磷酸、脱氧核糖和含氮碱基。'
+            },
+            {
+                id: 'cell_membrane', 
+                name: '细胞膜', 
+                emoji: '🔴',
+                description: '包裹细胞的半透膜，控制物质进出细胞，维持细胞内部环境的稳定。'
+            },
+            {
+                id: 'endoplasmic_reticulum', 
+                name: '内质网', 
+                emoji: '🧵',
+                description: '由膜构成的网状结构，分为粗面内质网（合成蛋白质）和光面内质网（合成脂质）。'
+            },
+            {
+                id: 'golgi', 
+                name: '高尔基体', 
+                emoji: '📦',
+                description: '负责蛋白质的加工、分类和包装，将蛋白质运输到细胞的不同部位或细胞外。'
+            },
+            {
+                id: 'lysosome', 
+                name: '溶酶体', 
+                emoji: '🧹',
+                description: '含有多种水解酶，负责分解细胞内的废物、衰老的细胞器和吞噬的病原体。'
+            },
+            {
+                id: 'mitochondria', 
+                name: '线粒体', 
+                emoji: '⚡',
+                description: '细胞的能量工厂，通过有氧呼吸产生ATP，为细胞活动提供能量。'
+            },
+            {
+                id: 'vacuole', 
+                name: '液泡', 
+                emoji: '💧',
+                description: '储存水分、营养物质和废物的细胞器，在植物细胞中尤为明显，有助于维持细胞形态。'
+            },
+            {
+                id: 'protein', 
+                name: '蛋白质', 
+                emoji: '🧪',
+                description: '由氨基酸组成的生物大分子，参与细胞的结构组成、催化反应、信号传递等多种功能。'
+            },
+            {
+                id: 'chloroplast', 
+                name: '叶绿体', 
+                emoji: '🍃',
+                description: '植物细胞中进行光合作用的场所，将光能转化为化学能储存起来。'
+            },
+            {
+                id: 'peroxisome', 
+                name: '过氧化物酶体', 
+                emoji: '🧯',
+                description: '含有多种氧化酶，参与脂肪酸的氧化和过氧化氢的分解。'
+            },
+            {
+                id: 'cell_wall', 
+                name: '细胞壁', 
+                emoji: '🧱',
+                description: '植物、真菌和细菌细胞外层的刚性结构，提供支持和保护。'
+            },
+            {
+                id: 'cytoskeleton', 
+                name: '细胞骨架', 
+                emoji: '🧶',
+                description: '由蛋白质纤维组成的网络结构，维持细胞形态、参与细胞运动和物质运输。'
+            },
+            {
+                id: 'vesicle', 
+                name: '囊泡', 
+                emoji: '📦',
+                description: '由膜包围的小泡，用于细胞内物质的运输和储存。'
+            },
+            {
+                id: 'nucleolus', 
+                name: '核仁', 
+                emoji: '🔍',
+                description: '细胞核内的结构，参与核糖体RNA的合成和核糖体的组装。'
+            }
+        ];
+        
+        // DOM 元素
+        const boardElement = document.getElementById('board');
+        const scoreElement = document.getElementById('score');
+        const timeElement = document.getElementById('time');
+        const remainingElement = document.getElementById('remaining');
+        const organelleInfoElement = document.getElementById('organelle-info');
+        const restartBtn = document.getElementById('restart-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const resultModal = document.getElementById('result-modal');
+        const resultTitle = document.getElementById('result-title');
+        const resultScore = document.getElementById('result-score');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        
+        // 初始化游戏
+        function initGame() {
+            boardElement.innerHTML = '';
+            gameState.board = [];
+            gameState.firstCard = null;
+            gameState.secondCard = null;
+            gameState.isChecking = false;
+            gameState.score = 0;
+            gameState.time = 60;
+            gameState.remaining = 36;
+            gameState.isGameOver = false;
+            
+            updateScore();
+            updateTime();
+            updateRemaining();
+            updateOrganelleInfo(null);
+            
+            createBoard();
+            startTimer();
+        }
+        
+        // 创建游戏板
+        function createBoard() {
+            const pairs = [];
+            
+            // 创建18对卡片，从所有细胞器中随机选择
+            for (let i = 0; i < 18; i++) {
+                const randomIndex = Math.floor(Math.random() * organelles.length);
+                const organelle = organelles[randomIndex];
+                pairs.push(organelle);
+                pairs.push(organelle);
+            }
+            
+            // 随机打乱卡片
+            pairs.sort(() => Math.random() - 0.5);
+            
+            // 创建卡片元素
+            for (let i = 0; i < pairs.length; i++) {
+                const organelle = pairs[i];
+                const card = createCard(organelle, i);
+                boardElement.appendChild(card);
+                gameState.board.push({ organelle, element: card, matched: false, flipped: false });
+            }
+        }
+        
+        // 创建卡片
+        function createCard(organelle, index) {
+            const card = document.createElement('div');
+            card.classList.add('card');
+            card.dataset.index = index;
+            
+            const cardInner = document.createElement('div');
+            cardInner.classList.add('card-inner');
+            
+            const cardFront = document.createElement('div');
+            cardFront.classList.add('card-front');
+            cardFront.innerHTML = '<div class="card-icon">?</div>';
+            
+            const cardBack = document.createElement('div');
+            cardBack.classList.add('card-back');
+            cardBack.innerHTML = `<div class="card-icon">${organelle.emoji}</div>`;
+            
+            cardInner.appendChild(cardFront);
+            cardInner.appendChild(cardBack);
+            card.appendChild(cardInner);
+            
+            // 添加点击事件
+            card.addEventListener('click', () => handleCardClick(card, organelle));
+            
+            return card;
+        }
+        
+        // 处理卡片点击
+        function handleCardClick(card, organelle) {
+            if (gameState.isGameOver || gameState.isChecking) return;
+            if (card.classList.contains('matched') || card.classList.contains('flipped')) {
+                // 如果点击的是已翻开的卡片，显示其信息
+                updateOrganelleInfo(organelle);
+                return;
+            }
+            
+            // 翻转卡片
+            card.classList.add('flipped');
+            
+            // 显示细胞器信息
+            updateOrganelleInfo(organelle);
+            
+            // 记录卡片状态
+            if (!gameState.firstCard) {
+                gameState.firstCard = { card, organelle };
+            } else {
+                gameState.secondCard = { card, organelle };
+                checkMatch();
+            }
+        }
+        
+        // 检查匹配
+        function checkMatch() {
+            gameState.isChecking = true;
+            
+            const isMatch = gameState.firstCard.organelle.id === gameState.secondCard.organelle.id;
+            
+            if (isMatch) {
+                // 匹配成功
+                setTimeout(() => {
+                    gameState.firstCard.card.classList.add('matched');
+                    gameState.secondCard.card.classList.add('matched');
+                    
+                    gameState.score += 10;
+                    gameState.remaining -= 2;
+                    
+                    updateScore();
+                    updateRemaining();
+                    
+                    // 检查游戏是否结束
+                    if (gameState.remaining === 0) {
+                        endGame(true);
+                    }
+                    
+                    // 重置选中的卡片
+                    gameState.firstCard = null;
+                    gameState.secondCard = null;
+                    gameState.isChecking = false;
+                }, 600);
+            } else {
+                // 匹配失败
+                setTimeout(() => {
+                    gameState.firstCard.card.classList.remove('flipped');
+                    gameState.secondCard.card.classList.remove('flipped');
+                    
+                    gameState.firstCard = null;
+                    gameState.secondCard = null;
+                    gameState.isChecking = false;
+                }, 1000);
+            }
+        }
+        
+        // 更新细胞器信息面板
+        function updateOrganelleInfo(organelle) {
+            if (!organelle) {
+                organelleInfoElement.innerHTML = `
+                    <h3>细胞器信息</h3>
+                    <p>点击卡片查看细胞器的详细信息</p>
+                `;
+                return;
+            }
+            
+            organelleInfoElement.innerHTML = `
+                <h3>${organelle.emoji} ${organelle.name}</h3>
+                <p>${organelle.description}</p>
+            `;
+        }
+        
+        // 启动计时器
+        function startTimer() {
+            clearInterval(gameState.timer);
+            
+            gameState.timer = setInterval(() => {
+                if (!gameState.isGameOver) {
+                    gameState.time--;
+                    updateTime();
+                    
+                    if (gameState.time <= 0) {
+                        endGame(false);
+                    }
+                }
+            }, 1000);
+        }
+        
+        // 结束游戏
+        function endGame(isVictory) {
+            gameState.isGameOver = true;
+            clearInterval(gameState.timer);
+            
+            resultTitle.textContent = isVictory ? '🎉 恭喜过关！' : '⏰ 时间到！';
+            resultScore.textContent = gameState.score;
+            resultModal.style.display = 'flex';
+        }
+        
+        // 显示提示
+        function showHint() {
+            const unmatchedCards = gameState.board.filter(card => !card.matched && !card.flipped);
+            
+            if (unmatchedCards.length < 2) return;
+            
+            // 随机选择一张卡片
+            const randomIndex = Math.floor(Math.random() * (unmatchedCards.length - 1));
+            const firstCard = unmatchedCards[randomIndex];
+            
+            // 找到相同的另一张卡片
+            const matchingCard = unmatchedCards.find(card => 
+                card.organelle.id === firstCard.organelle.id && 
+                card !== firstCard
+            );
+            
+            if (!matchingCard) return;
+            
+            // 高亮提示卡片
+            firstCard.element.style.boxShadow = '0 0 20px rgba(255, 215, 0, 0.6)';
+            matchingCard.element.style.boxShadow = '0 0 20px rgba(255, 215, 0, 0.6)';
+            
+            // 3秒后移除高亮
+            setTimeout(() => {
+                firstCard.element.style.boxShadow = '';
+                matchingCard.element.style.boxShadow = '';
+            }, 3000);
+        }
+        
+        // 更新UI显示
+        function updateScore() { scoreElement.textContent = gameState.score; }
+        function updateTime() { timeElement.textContent = gameState.time; }
+        function updateRemaining() { remainingElement.textContent = gameState.remaining; }
+        
+        // 事件监听器
+        restartBtn.addEventListener('click', initGame);
+        hintBtn.addEventListener('click', showHint);
+        playAgainBtn.addEventListener('click', () => {
+            resultModal.style.display = 'none';
+            initGame();
+        });
+        
+        // 初始化游戏
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快速手机访问 - 已为您配置IP地址</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .ip-display {
+            font-family: 'Courier New', monospace;
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .ip-display:hover {
+            border-color: #4f46e5;
+            background-color: #f0f9ff;
+        }
+        .copy-btn {
+            transition: all 0.2s ease;
+        }
+        .copy-btn:hover {
+            transform: scale(1.05);
+        }
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+        .step-box {
+            transition: all 0.3s ease;
+        }
+        .step-box:hover {
+            transform: translateY(-5px);
+        }
+        .highlight {
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl">
+        <div class="card p-8 mb-6">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">手机快速访问</h1>
+                <p class="text-xl text-gray-600">已为您配置好IP地址，立即开始测试！</p>
+            </div>
+            
+            <!-- 您的IP地址信息 -->
+            <div class="text-center mb-10">
+                <p class="text-lg text-gray-700 mb-3">您的局域网IP地址是：</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-6">
+                    <div class="ip-display text-indigo-600">192.168.0.102</div>
+                    <button id="copyIpBtn" class="copy-btn bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 rounded-lg">
+                        复制IP地址
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 访问链接生成器 -->
+            <div class="mb-10">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">手机访问链接</h2>
+                <div class="bg-indigo-50 p-6 rounded-xl mb-6">
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-4">
+                        <div class="ip-display text-indigo-600 w-full md:w-auto">
+                            http://192.168.0.102:8080/game_collection.html
+                        </div>
+                        <button id="copyUrlBtn" class="copy-btn bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 rounded-lg">
+                            复制访问链接
+                        </button>
+                    </div>
+                    <p class="text-center text-gray-600 text-sm">
+                        <strong>提示：</strong> 请确保手机和电脑连接到<span class="highlight">同一个WiFi网络</span>，然后在手机浏览器中输入上方链接
+                    </p>
+                </div>
+                
+                <!-- 常用游戏直接链接 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <a href="http://192.168.0.102:8080/youth_guardian.html" target="_blank" class="flex items-center justify-center bg-white p-4 rounded-lg border border-gray-200 hover:border-indigo-300 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        直接访问：青春守护者
+                    </a>
+                    <a href="http://192.168.0.102:8080/anti_aging_cell_game.html" target="_blank" class="flex items-center justify-center bg-white p-4 rounded-lg border border-gray-200 hover:border-indigo-300 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        直接访问：细胞抗衰老模拟器
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作步骤 -->
+        <div class="card p-8 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">手机操作步骤</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="step-box bg-gray-50 p-6 rounded-xl text-center">
+                    <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="font-bold text-xl">1</span>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">连接WiFi</h3>
+                    <p class="text-gray-600 text-sm">确保您的手机和电脑连接到同一个WiFi网络</p>
+                </div>
+                
+                <div class="step-box bg-gray-50 p-6 rounded-xl text-center">
+                    <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="font-bold text-xl">2</span>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">打开浏览器</h3>
+                    <p class="text-gray-600 text-sm">在手机上打开Chrome、Safari或其他浏览器</p>
+                </div>
+                
+                <div class="step-box bg-gray-50 p-6 rounded-xl text-center">
+                    <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="font-bold text-xl">3</span>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">输入链接</h3>
+                    <p class="text-gray-600 text-sm">粘贴或输入上方的访问链接，开始游戏</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 故障排除 -->
+        <div class="card p-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">如果遇到问题</h2>
+            
+            <div class="space-y-4">
+                <div class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500 mt-1 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p class="text-gray-700"><strong>无法访问游戏？</strong> 请确认手机和电脑在同一WiFi网络，或尝试关闭电脑防火墙</p>
+                </div>
+                
+                <div class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500 mt-1 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p class="text-gray-700"><strong>加载很慢？</strong> 请确保WiFi信号良好，或尝试清理手机浏览器缓存</p>
+                </div>
+                
+                <div class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mt-1 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p class="text-gray-700"><strong>需要更多帮助？</strong> 请访问 <a href="ip_address_helper.html" class="text-indigo-600 hover:underline">IP地址助手</a> 获取详细指导</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 复制IP地址功能
+        document.getElementById('copyIpBtn').addEventListener('click', function() {
+            copyToClipboard('192.168.0.102', this);
+        });
+        
+        // 复制访问链接功能
+        document.getElementById('copyUrlBtn').addEventListener('click', function() {
+            copyToClipboard('http://192.168.0.102:8080/game_collection.html', this);
+        });
+        
+        // 通用复制函数
+        function copyToClipboard(text, buttonElement) {
+            // 创建临时输入框
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999); // 移动设备兼容性
+            
+            try {
+                document.execCommand('copy');
+                
+                // 显示复制成功提示
+                const originalText = buttonElement.textContent;
+                buttonElement.textContent = '已复制！';
+                buttonElement.classList.add('bg-green-600');
+                buttonElement.classList.remove('bg-indigo-600');
+                buttonElement.classList.remove('hover:bg-indigo-700');
+                buttonElement.classList.add('hover:bg-green-700');
+                
+                setTimeout(() => {
+                    buttonElement.textContent = originalText;
+                    buttonElement.classList.remove('bg-green-600');
+                    buttonElement.classList.remove('hover:bg-green-700');
+                    buttonElement.classList.add('bg-indigo-600');
+                    buttonElement.classList.add('hover:bg-indigo-700');
+                }, 2000);
+            } catch (err) {
+                console.error('复制失败:', err);
+                alert('复制失败，请手动复制');
+            } finally {
+                // 清理临时输入框
+                document.body.removeChild(tempInput);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单测试指南</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f0f2f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .ip-box {
+            background-color: #e8f5e8;
+            border: 3px solid #4CAF50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 28px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        .step {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .step-number {
+            background-color: #2196F3;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .copy-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .copy-btn:hover {
+            background-color: #45a049;
+        }
+        .important {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 手机测试游戏 - 超级简单指南</h1>
+        
+        <div class="ip-box">
+            您的IP地址：192.168.0.102
+        </div>
+        
+        <div class="step">
+            <h3><span class="step-number">1</span> 确保手机和电脑在同一WiFi</h3>
+        </div>
+        
+        <div class="step">
+            <h3><span class="step-number">2</span> 打开手机浏览器</h3>
+        </div>
+        
+        <div class="step">
+            <h3><span class="step-number">3</span> 输入下面的地址</h3>
+            <div class="ip-box" id="mobileLink">http://192.168.0.102:8080/game_collection.html</div>
+            <button class="copy-btn" onclick="copyToClipboard('mobileLink')">复制地址</button>
+        </div>
+        
+        <div class="important">
+            <strong>注意：</strong> 如果还是打不开，请确保您的电脑已经运行了游戏服务器。
+        </div>
+    </div>
+    
+    <script>
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const textToCopy = element.textContent;
+            
+            navigator.clipboard.writeText(textToCopy).then(function() {
+                const originalText = element.textContent;
+                element.textContent = '已复制！';
+                setTimeout(function() {
+                    element.textContent = originalText;
+                }, 2000);
+            }).catch(function() {
+                alert('复制失败，请手动复制');
+            });
+        }
+    </script>
+</body>
+</html>

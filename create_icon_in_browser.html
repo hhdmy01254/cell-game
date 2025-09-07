@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浏览器创建应用图标</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .tips {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>浏览器创建应用图标</h1>
+        
+        <div class="instructions">
+            <p>这个工具将帮助您在浏览器中直接创建符合应用商店要求的512x512像素PNG图标，无需安装任何软件！</p>
+        </div>
+        
+        <canvas id="iconCanvas" width="512" height="512"></canvas>
+        
+        <button id="downloadBtn" class="download-btn">下载应用图标</button>
+        
+        <div class="tips">
+            <p><strong>使用说明：</strong></p>
+            <ul style="text-align: left; margin-top: 10px;">
+                <li>点击"下载应用图标"按钮，浏览器会自动下载app_icon.png文件</li>
+                <li>下载的图标尺寸为512x512像素，PNG格式，文件大小约10KB</li>
+                <li>这个图标完全符合应用商店的要求，可以直接用于提交</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // 当页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('iconCanvas');
+            const ctx = canvas.getContext('2d');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            // 绘制应用图标
+            drawAppIcon(ctx);
+            
+            // 下载按钮点击事件
+            downloadBtn.addEventListener('click', function() {
+                // 将Canvas内容转换为PNG图片
+                const dataURL = canvas.toDataURL('image/png');
+                
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.href = dataURL;
+                link.download = 'app_icon.png';
+                
+                // 触发下载
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // 显示下载成功提示
+                alert('应用图标已成功下载！文件名为app_icon.png');
+            });
+        });
+        
+        // 绘制应用图标的函数
+        function drawAppIcon(ctx) {
+            // 清空画布
+            ctx.clearRect(0, 0, 512, 512);
+            
+            // 设置透明度
+            ctx.globalAlpha = 1.0;
+            
+            // 绘制背景
+            ctx.beginPath();
+            ctx.arc(256, 256, 206, 0, 2 * Math.PI);
+            ctx.fillStyle = '#667eea';
+            ctx.fill();
+            
+            // 绘制细胞背景
+            ctx.beginPath();
+            ctx.arc(256, 256, 186, 0, 2 * Math.PI);
+            ctx.fillStyle = '#e0f7fa';
+            ctx.fill();
+            
+            // 绘制细胞核
+            ctx.beginPath();
+            ctx.arc(256, 220, 70, 0, 2 * Math.PI);
+            ctx.fillStyle = '#b3e5fc';
+            ctx.fill();
+            
+            // 绘制细胞核内结构
+            ctx.beginPath();
+            ctx.arc(235, 210, 10, 0, 2 * Math.PI);
+            ctx.fillStyle = '#81d4fa';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(275, 220, 10, 0, 2 * Math.PI);
+            ctx.fillStyle = '#81d4fa';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(250, 245, 15, 0, 2 * Math.PI);
+            ctx.fillStyle = '#81d4fa';
+            ctx.fill();
+            
+            // 绘制线粒体
+            ctx.beginPath();
+            ctx.moveTo(150, 350);
+            ctx.lineTo(230, 350);
+            ctx.lineWidth = 15;
+            ctx.strokeStyle = '#ff9800';
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(170, 350);
+            ctx.lineTo(210, 350);
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = '#ff9800';
+            ctx.stroke();
+            
+            // 绘制核糖体
+            ctx.beginPath();
+            ctx.arc(340, 300, 10, 0, 2 * Math.PI);
+            ctx.fillStyle = '#8bc34a';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(360, 290, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = '#8bc34a';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(370, 320, 8, 0, 2 * Math.PI);
+            ctx.fillStyle = '#8bc34a';
+            ctx.fill();
+            
+            // 绘制高尔基体
+            ctx.fillStyle = '#9c27b0';
+            ctx.fillRect(130, 220, 40, 15);
+            ctx.fillRect(120, 245, 60, 15);
+            ctx.fillRect(130, 270, 40, 15);
+            
+            // 绘制游戏标题文字
+            ctx.font = 'bold 36px Arial, sans-serif';
+            ctx.fillStyle = 'white';
+            ctx.textAlign = 'center';
+            ctx.fillText('细胞连连看', 256, 420);
+        }
+    </script>
+</body>
+</html>

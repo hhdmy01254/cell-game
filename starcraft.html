@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>星际争霸</title>
+  <link rel="stylesheet" href="starcraft_style.css">
+</head>
+<body>
+  <div class="resource-panel">
+    <span>晶体矿: <span id="minerals">1000</span></span>
+    <span>高能瓦斯: <span id="gas">0</span></span>
+  </div>
+  
+  <!-- 游戏指南 -->
+  <div class="game-guide">
+    <h3>🎮 游戏玩法指南</h3>
+    <ul>
+      <li>🎯 这是一个简化版的星际争霸资源管理游戏</li>
+      <li>💰 初始拥有1000晶体矿，0高能瓦斯</li>
+      <li>👷 点击【建造SCV】消耗50矿，创建采矿单位</li>
+      <li>⚔️ 点击【生产陆战队员】消耗100矿+25气，创建战斗单位</li>
+      <li>💎 SCV每5秒自动采集5晶体矿</li>
+      <li>🗺️ 蓝色圆形代表SCV，红色圆形代表陆战队员</li>
+      <li>📊 右上角显示已建造的单位列表</li>
+    </ul>
+  </div>
+  
+  <div class="map-container">
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+  </div>
+  <div class="unit-control">
+    <button onclick="buildSCV()">建造SCV</button>
+    <button onclick="buildMarine()">生产陆战队员</button>
+  </div>
+  <div class="unit-list">
+    <h3>已建造单位：</h3>
+    <div id="unitList"></div>
+  </div>
+  
+  <style>
+  .unit-list {
+    position: fixed;
+    right: 20px;
+    top: 20px;
+    background: rgba(0,0,0,0.7);
+    padding: 15px;
+    color: #ffd700;
+    border: 2px solid #654321;
+  }
+  
+  .game-guide {
+    position: fixed;
+    top: 100px;
+    left: 10px;
+    background: rgba(0,0,0,0.8);
+    color: #ffd700;
+    padding: 15px;
+    border-radius: 8px;
+    max-width: 250px;
+    font-size: 14px;
+    z-index: 100;
+  }
+  
+  .game-guide h3 {
+    margin-top: 0;
+    color: #fff;
+    text-align: center;
+  }
+  
+  .game-guide ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  
+  .game-guide li {
+    margin-bottom: 5px;
+  }
+  </style>
+  <script src="starcraft.js"></script>
+</body>
+</html>

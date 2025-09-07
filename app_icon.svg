@@ -1,0 +1,37 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="512" height="512" fill="#667eea"/>
+  
+  <!-- 主细胞 -->
+  <circle cx="256" cy="256" r="200" fill="#e0f7fa" stroke="#00bcd4" stroke-width="15"/>
+  
+  <!-- 细胞核 -->
+  <circle cx="256" cy="200" r="70" fill="#b3e5fc" stroke="#03a9f4" stroke-width="8"/>
+  <path d="M220,190 C220,180 225,175 235,175 C240,175 245,178 250,185 C255,178 260,175 265,175 C275,175 280,180 280,190 C285,200 285,210 280,220 C280,230 275,235 265,235 C260,235 255,232 250,225 C245,232 240,235 235,235 C225,235 220,230 220,220 C215,210 215,200 220,190 Z" fill="#81d4fa"/>
+  
+  <!-- 细胞器 - 线粒体 -->
+  <path d="M150,350 Q170,320 190,350 Q210,320 230,350" stroke="#ff9800" stroke-width="15" fill="none"/>
+  <path d="M170,350 Q180,330 190,350 Q200,330 210,350" stroke="#ff9800" stroke-width="8" fill="none"/>
+  
+  <!-- 细胞器 - 核糖体 -->
+  <circle cx="330" cy="300" r="15" fill="#8bc34a"/>
+  <circle cx="350" cy="280" r="10" fill="#8bc34a"/>
+  <circle cx="360" cy="320" r="12" fill="#8bc34a"/>
+  
+  <!-- 细胞器 - 高尔基体 -->
+  <rect x="130" y="220" width="40" height="15" rx="5" fill="#9c27b0"/>
+  <rect x="120" y="245" width="60" height="15" rx="5" fill="#9c27b0"/>
+  <rect x="130" y="270" width="40" height="15" rx="5" fill="#9c27b0"/>
+  
+  <!-- 游戏元素 - 翻转卡片象征 -->
+  <path d="M370,120 L420,120 L420,170 L370,170 Z" fill="#ff5722" stroke="#e64a19" stroke-width="5"/>
+  <path d="M390,140 L410,140 L410,160 L390,160 Z" fill="white"/>
+  <path d="M370,170 L370,120 L350,145 Z" fill="#bf360c"/>
+  
+  <path d="M300,80 L350,80 L350,130 L300,130 Z" fill="#009688" stroke="#00695c" stroke-width="5"/>
+  <circle cx="325" cy="105" r="15" fill="white"/>
+  <path d="M300,130 L300,80 L280,105 Z" fill="#004d40"/>
+  
+  <!-- 游戏标题文字 (简化版) -->
+  <text x="256" y="420" font-family="Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="white">细胞连连看</text>
+</svg>

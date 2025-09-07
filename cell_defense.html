@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞塔防 - 细胞王国</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap');
+        
+        body {
+            font-family: 'ZCOOL QingKe HuangYou', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .game-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+        
+        .game-grid {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .grid-cell {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        .grid-cell:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .tower-selector {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tower-item {
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tower-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tower-item.selected {
+            border-color: #4caf50;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .enemy {
+            position: absolute;
+            transition: transform 0.2s linear;
+            z-index: 10;
+        }
+        
+        .bullet {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #ffeb3b;
+            z-index: 20;
+        }
+        
+        .tower {
+            position: absolute;
+            z-index: 1000; /* 提高z-index确保防御塔可见 */
+        }
+        
+        .wave-info {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-panel {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196f3 0%, #0b7dda 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.3);
+        }
+        
+        .progress-bar {
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes healEffect {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0.8;
+                box-shadow: 0 0 20px #2ecc71;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.6;
+                box-shadow: 0 0 30px #2ecc71, 0 0 40px #2ecc71;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+                box-shadow: 0 0 10px #2ecc71;
+            }
+        }
+        
+        @keyframes healerEffect {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes spawnEffect {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+                box-shadow: 0 0 10px rgba(255, 152, 0, 0.8);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.9;
+                box-shadow: 0 0 20px rgba(255, 152, 0, 1), 0 0 30px rgba(255, 152, 0, 0.8);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+                box-shadow: 0 0 5px rgba(255, 152, 0, 0.5);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-grid {
+                width: 100% !important;
+                height: auto !important;
+            }
+            
+            .tower-selector {
+                flex-wrap: wrap;
+            }
+            
+            .tower-item {
+                width: calc(50% - 10px) !important;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="bg-white shadow-sm fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="game_collection.html" class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center mr-3">
+                        <i class="fa fa-dna text-white text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold text-dark">细胞王国</span>
+                </a>
+                <div class="hidden md:flex space-x-8">
+                    <a href="game_collection.html" class="text-gray-700 hover:text-primary transition-custom">游戏合集</a>
+                    <a href="category.html?type=strategy" class="text-gray-700 hover:text-primary transition-custom">策略类游戏</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 游戏页面内容 -->
+    <div class="container mx-auto px-4 pt-24 pb-16">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-dark mb-4">细胞塔防</h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">保护你的细胞免受病毒和有害细菌的入侵！合理布局免疫细胞塔防，学习免疫学知识，体验策略游戏的乐趣。</p>
+        </div>
+
+        <!-- 游戏主容器 -->
+        <div class="game-container p-6 mb-10">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- 游戏区域 -->
+                <div class="relative w-full lg:w-3/4">
+                    <!-- 游戏网格 -->
+                    <div id="game-grid" class="game-grid w-full aspect-video mx-auto relative rounded-lg overflow-hidden">
+                        <!-- 游戏网格将由JS动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 侧边栏 -->
+                <div class="w-full lg:w-1/4 flex flex-col gap-6">
+                    <!-- 波次信息 -->
+                    <div class="wave-info p-4">
+                        <h3 class="text-xl font-bold mb-3">波次信息</h3>
+                        <div class="mb-3">
+                            <div class="flex justify-between mb-1">
+                                <span>当前波次:</span>
+                                <span id="current-wave" class="font-bold">1/10</span>
+                            </div>
+                            <div class="progress-bar h-2">
+                                <div id="wave-progress" class="progress-fill bg-green-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="flex justify-between">
+                                <span>生命值:</span>
+                                <span id="health" class="font-bold">10</span>
+                            </div>
+                            <div class="progress-bar h-2 mt-1">
+                                <div id="health-progress" class="progress-fill bg-red-500" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="flex justify-between">
+                                <span>资源:</span>
+                                <span id="resources" class="font-bold">100</span>
+                            </div>
+                        </div>
+                        <button id="start-wave" class="btn-primary w-full py-2 rounded-lg text-white font-medium mt-2">开始波次</button>
+                    </div>
+                    
+                    <!-- 塔防选择器 -->
+                    <div class="tower-selector p-4">
+                        <h3 class="text-xl font-bold mb-3">防御细胞</h3>
+                        <div class="grid grid-cols-2 gap-3" id="tower-list">
+                            <!-- 防御细胞类型将由JS动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏说明和知识面板 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- 游戏说明 -->
+            <div class="info-panel p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fa fa-gamepad text-primary mr-2"></i> 游戏说明
+                </h3>
+                <ul class="space-y-3 text-gray-700">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>选择防御细胞，然后点击游戏网格中的路径旁的格子建造防御塔</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>不同类型的防御细胞有不同的攻击范围和效果</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>每个波次结束后会获得资源奖励</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>成功防守10波攻击即可获胜</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 科学知识 -->
+            <div class="info-panel p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fa fa-flask text-primary mr-2"></i> 免疫学知识
+                </h3>
+                <div id="science-info" class="text-gray-700">
+                    <p class="mb-3">我们的免疫系统是身体的防御系统，由多种特殊细胞组成，它们共同协作抵抗病原体入侵。</p>
+                    <p>在游戏中，你将了解不同类型的免疫细胞如何协同工作，保护我们的身体免受感染。</p>
+                </div>
+                <button id="show-more-info" class="text-primary hover:text-primary/80 mt-2">
+                    <i class="fa fa-plus-circle mr-1"></i> 查看更多知识
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-900 text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between">
+                <div class="mb-6 md:mb-0">
+                    <h3 class="text-xl font-bold mb-4">细胞王国</h3>
+                    <p class="text-gray-400 max-w-xs">
+                        探索细胞世界，玩出科学智慧。我们致力于通过游戏让学习变得更加有趣！
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-6">游戏分类</h4>
+                    <ul class="space-y-3">
+                        <li><a href="category.html?type=anti-aging" class="text-gray-400 hover:text-primary transition-custom">抗衰老主题</a></li>
+                        <li><a href="category.html?type=matching" class="text-gray-400 hover:text-primary transition-custom">连连看类</a></li>
+                        <li><a href="category.html?type=strategy" class="text-gray-400 hover:text-primary transition-custom">策略类</a></li>
+                        <li><a href="category.html?type=chinese-medicine" class="text-gray-400 hover:text-primary transition-custom">中医养生</a></li>
+                        <li><a href="category.html?type=science" class="text-gray-400 hover:text-primary transition-custom">科学知识</a></li>
+                        <li><a href="category.html?type=education" class="text-gray-400 hover:text-primary transition-custom">教育类</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                    &copy; 2023 细胞王国 版权所有
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-8 right-8 w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center shadow-lg shadow-primary/20 opacity-0 invisible transition-all duration-300 hover:bg-primary/90">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 防止意外加载Vite资源
+        window.__vite_plugin_react_preamble_installed__ = true;
+        
+        // 游戏状态 - 增加初始资源，让玩家可以放置更多防御塔
+        const gameState = {
+            gridSize: 10, // 10x10网格
+            currentWave: 1,
+            maxWaves: 10,
+            health: 10,
+            resources: 300, // 大幅增加初始资源，从100增加到300
+            isWaveActive: false,
+            selectedTowerType: null,
+            towers: [],
+            enemies: [],
+            bullets: [],
+            waveProgress: 0,
+            paths: [
+                // 标准S形路径，从左上角到右下角，确保路径清晰合理
+                [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], // 起始水平移动
+                [4, 1], [4, 2], [4, 3], [4, 4], // 第一次向下转向
+                [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], // 向右移动
+                [9, 5], [9, 6], [9, 7], [9, 8], [9, 9]  // 向下移动到终点
+            ], // 敌人路径
+            gameSpeed: 1,
+            gameLoop: null,
+            // 新增：特效系统
+            effects: []
+        };
+
+        // 调试信息
+        console.log("游戏开始初始化...");
+        console.log("游戏状态:", gameState);
+
+        // 防御塔类型
+        const towerTypes = [
+            {
+                id: 'neutrophil',
+                name: '中性粒细胞',
+                cost: 50,
+                damage: 10,
+                range: 2,
+                cooldown: 1000,
+                description: '最常见的免疫细胞，快速攻击附近敌人',
+                icon: '🔴',
+                color: '#e74c3c',
+                scienceInfo: '中性粒细胞是血液中数量最多的白细胞，占白细胞总数的50%-70%。它们是免疫系统的第一道防线，能够快速响应感染。'
+            },
+            {
+                id: 'macrophage',
+                name: '巨噬细胞',
+                cost: 80,
+                damage: 20,
+                range: 3,
+                cooldown: 2000,
+                description: '强大的吞噬细胞，范围攻击',
+                icon: '🟠',
+                color: '#f39c12',
+                scienceInfo: '巨噬细胞是大型吞噬细胞，能够吞噬和消化病原体、细胞碎片和其他异物。它们还能激活其他免疫细胞。',
+                // 新增：特殊效果
+                specialEffect: 'splash', // 范围伤害
+                splashRadius: 0.5,
+                splashDamage: 5
+            },
+            {
+                id: 'tcell',
+                name: 'T细胞',
+                cost: 100,
+                damage: 15,
+                range: 2,
+                cooldown: 1500,
+                description: '精准攻击，对病毒效果更佳',
+                icon: '🔵',
+                color: '#3498db',
+                scienceInfo: 'T细胞是一种白细胞，在细胞免疫中发挥关键作用。它们能够识别和攻击被病毒感染的细胞和癌细胞。',
+                specialEffect: 'bonusDamage', // 额外伤害
+                bonusAgainst: 'virus',
+                bonusMultiplier: 2
+            },
+            {
+                id: 'bcell',
+                name: 'B细胞',
+                cost: 120,
+                damage: 5,
+                range: 4,
+                cooldown: 1000,
+                description: '远程攻击，持续伤害效果',
+                icon: '🟣',
+                color: '#9b59b6',
+                scienceInfo: 'B细胞能够产生抗体，这些抗体可以识别和中和病原体。当B细胞遇到抗原时，它们会分化为浆细胞，产生大量特异性抗体。',
+                specialEffect: 'dot', // 持续伤害
+                dotDamage: 2,
+                dotDuration: 3000,
+                dotInterval: 500
+            },
+            {
+                id: 'redbloodcell',
+                name: '红细胞',
+                cost: 100,
+                damage: 0,
+                range: 3,
+                cooldown: 4000,
+                description: '支援型细胞，为周围防御塔恢复生命值',
+                icon: '❤️',
+                color: '#ff3838',
+                scienceInfo: '红细胞主要负责运输氧气和二氧化碳，但在这个游戏中，它们可以为防御塔提供支援，恢复生命值。',
+                specialEffect: 'heal',
+                healAmount: 1,
+                healRadius: 2
+            }
+        ];
+
+        // 敌人类型
+        const enemyTypes = [
+            {
+                id: 'bacteria',
+                name: '细菌',
+                health: 30,
+                speed: 1,
+                reward: 10,
+                icon: '🦠',
+                color: '#2ecc71'
+            },
+            {
+                id: 'virus',
+                name: '病毒',
+                health: 20,
+                speed: 2,
+                reward: 15,
+                icon: '🔬',
+                color: '#e74c3c'
+            },
+            {
+                id: 'fungus',
+                name: '真菌',
+                health: 40,
+                speed: 0.8,
+                reward: 20,
+                icon: '🍄',
+                color: '#9b59b6'
+            },
+            {
+                id: 'parasite',
+                name: '寄生虫',
+                health: 60,
+                speed: 0.6,
+                reward: 30,
+                icon: '🐛',
+                color: '#f39c12'
+            }
+        ];
+
+        // DOM元素
+        const gameGrid = document.getElementById('game-grid');
+        const towerList = document.getElementById('tower-list');
+        const currentWave = document.getElementById('current-wave');
+        const waveProgress = document.getElementById('wave-progress');
+        const health = document.getElementById('health');
+        const healthProgress = document.getElementById('health-progress');
+        const resources = document.getElementById('resources');
+        const startWaveBtn = document.getElementById('start-wave');
+        const scienceInfo = document.getElementById('science-info');
+        const showMoreInfo = document.getElementById('show-more-info');
+        const backToTopButton = document.getElementById('backToTop');
+
+        // 初始化游戏
+        function initGame() {
+            try {
+                console.log("初始化游戏...");
+                
+                // 检查DOM元素
+                if (!gameGrid) {
+                    console.error("致命错误：gameGrid元素未找到");
+                    alert("游戏初始化失败：找不到游戏网格元素");
+                    return;
+                }
+                
+                if (!towerList) {
+                    console.error("致命错误：towerList元素未找到");
+                    alert("游戏初始化失败：找不到防御塔选择器");
+                    return;
+                }
+                
+                if (!startWaveBtn) {
+                    console.error("致命错误：startWaveBtn元素未找到");
+                    alert("游戏初始化失败：找不到开始波次按钮");
+                    return;
+                }
+                
+                // 重新获取DOM元素，确保获取到最新的元素（使用不同的变量名避免覆盖）
+                const gameGridRefreshed = document.getElementById('game-grid');
+                const towerListRefreshed = document.getElementById('tower-list');
+                const startWaveBtnRefreshed = document.getElementById('start-wave');
+                
+                // 更新全局引用
+                if (gameGridRefreshed) window.gameGrid = gameGridRefreshed;
+                if (towerListRefreshed) window.towerList = towerListRefreshed;
+                if (startWaveBtnRefreshed) window.startWaveBtn = startWaveBtnRefreshed;
+                
+                // 创建游戏网格
+                createGameGrid();
+                
+                // 创建防御塔选择器
+                createTowerSelector();
+                
+                // 更新游戏状态显示
+                updateGameStatus();
+                
+                // 添加事件监听器
+                addEventListeners();
+                
+                // 立即显示欢迎界面，不使用延迟
+                console.log("游戏初始化完成，网格大小:", gameGrid.clientWidth, "x", gameGrid.clientHeight);
+                
+                // 创建一个非常明显的欢迎界面，确保它能显示出来
+                const welcomeMessage = document.createElement('div');
+                welcomeMessage.style.position = 'fixed';
+                welcomeMessage.style.top = '50%';
+                welcomeMessage.style.left = '50%';
+                welcomeMessage.style.transform = 'translate(-50%, -50%)';
+                welcomeMessage.style.backgroundColor = '#2563eb';
+                welcomeMessage.style.color = 'white';
+                welcomeMessage.style.padding = '2rem';
+                welcomeMessage.style.borderRadius = '1rem';
+                welcomeMessage.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.5)';
+                welcomeMessage.style.zIndex = '9999'; // 极高的z-index确保在最上层
+                welcomeMessage.style.textAlign = 'center';
+                welcomeMessage.style.maxWidth = '32rem';
+                welcomeMessage.style.width = '90%';
+                welcomeMessage.style.fontSize = '1.2rem';
+                
+                welcomeMessage.innerHTML = `
+                    <h3 style="font-size: 2rem; font-weight: bold; margin-bottom: 1rem;">欢迎来到细胞塔防！</h3>
+                    <p style="margin-bottom: 1rem;">1. 点击左侧的防御塔类型进行选择</p>
+                    <p style="margin-bottom: 1rem;">2. 点击绿色格子放置防御塔</p>
+                    <p style="margin-bottom: 1.5rem;">3. 点击"开始波次"按钮开始游戏</p>
+                    <button id="welcome-close" style="background-color: white; color: #2563eb; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: bold; cursor: pointer;">开始游戏</button>
+                `;
+                
+                document.body.appendChild(welcomeMessage);
+                
+                // 为关闭按钮添加事件监听
+                const closeBtn = document.getElementById('welcome-close');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', function() {
+                        // 在玩家点击"开始游戏"后才真正启动游戏循环
+                        startGameProperly();
+                        
+                        welcomeMessage.remove();
+                        if (bgOverlay) bgOverlay.remove();
+                    });
+                }
+                
+                // 添加一个备用的关闭方式，点击背景也能关闭
+                const bgOverlay = document.createElement('div');
+                bgOverlay.style.position = 'fixed';
+                bgOverlay.style.top = '0';
+                bgOverlay.style.left = '0';
+                bgOverlay.style.width = '100%';
+                bgOverlay.style.height = '100%';
+                bgOverlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                bgOverlay.style.zIndex = '9998';
+                bgOverlay.addEventListener('click', function() {
+                    // 在玩家点击背景关闭时也启动游戏循环
+                    startGameProperly();
+                    
+                    welcomeMessage.remove();
+                    bgOverlay.remove();
+                });
+                
+                // 游戏状态管理 - 添加游戏阶段
+                gameState.gamePhase = 'welcome'; // welcome, preparation, battle, ended
+                document.body.appendChild(bgOverlay);
+                
+            } catch (error) {
+                console.error("游戏初始化失败:", error);
+                alert("游戏初始化失败，请刷新页面重试。错误：" + error.message);
+            }
+        }
+
+        // 创建游戏网格
+        function createGameGrid() {
+            console.log("创建游戏网格...");
+            gameGrid.innerHTML = '';
+            
+            // 确保网格尺寸正确显示
+            gameGrid.style.display = 'grid';
+            gameGrid.style.gridTemplateColumns = `repeat(${gameState.gridSize}, 1fr)`;
+            gameGrid.style.gridTemplateRows = `repeat(${gameState.gridSize}, 1fr)`;
+            gameGrid.style.minHeight = '600px'; // 增加最小高度使游戏区域更大
+            gameGrid.style.position = 'relative'; // 确保相对定位，以便绝对定位的元素能正确显示
+            
+            for (let y = 0; y < gameState.gridSize; y++) {
+                for (let x = 0; x < gameState.gridSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('grid-cell', 'border', 'border-gray-200', 'transition-all', 'duration-200', 'cursor-pointer');
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                            // 检查是否是路径
+                    const isPath = gameState.paths.some(path => path[0] === x && path[1] === y);
+                    const isStart = x === gameState.paths[0][0] && y === gameState.paths[0][1];
+                    const isEnd = x === gameState.paths[gameState.paths.length-1][0] && y === gameState.paths[gameState.paths.length-1][1];
+                    
+                    if (isPath) {
+                        // 使用紫色作为路径颜色，大幅增强视觉效果
+                        cell.classList.add('bg-purple-700', 'cursor-not-allowed', 'relative', 'overflow-hidden', 'border-purple-500', 'border-4', 'shadow-inner', '!z-10');
+                        // 确保路径颜色在所有状态下都非常醒目
+                        cell.style.backgroundColor = '#6d28d9'; // 更鲜艳的紫色
+                        cell.style.borderColor = '#a855f7'; // 亮紫色边框，增强对比
+                        cell.style.color = '#ffffff'; // 确保文字颜色与背景有足够对比度
+                        cell.style.zIndex = '10'; // 提高z-index确保路径始终显示在最底层但清晰可见
+                        cell.style.pointerEvents = 'none'; // 避免鼠标事件干扰
+                        cell.style.opacity = '1'; // 确保完全不透明
+                        cell.style.transition = 'none'; // 禁用任何可能的过渡效果
+                        cell.style.boxShadow = 'inset 0 0 20px rgba(255, 255, 255, 0.2), 0 0 15px rgba(168, 85, 247, 0.5)'; // 添加内阴影和发光效果
+                        cell.style.position = 'relative'; // 确保相对定位
+                        cell.style.transform = 'scale(1.02)'; // 稍微放大，增强视觉突出度
+                        
+                        // 添加路径方向指示器
+                        const pathIndex = gameState.paths.findIndex(path => path[0] === x && path[1] === y);
+                        if (pathIndex < gameState.paths.length - 1) {
+                            const nextX = gameState.paths[pathIndex + 1][0];
+                            const nextY = gameState.paths[pathIndex + 1][1];
+                            
+                            let arrow = '';
+                            if (nextX > x) arrow = '→'; // 右
+                            else if (nextX < x) arrow = '←'; // 左
+                            else if (nextY > y) arrow = '↓'; // 下
+                            else if (nextY < y) arrow = '↑'; // 上
+                            
+                            const arrowDiv = document.createElement('div');
+                            arrowDiv.classList.add('absolute', 'inset-0', 'flex', 'items-center', 'justify-center', 'text-white', 'font-bold', 'text-2xl');
+                            arrowDiv.textContent = arrow;
+                            arrowDiv.style.textShadow = '0 0 10px rgba(255, 255, 255, 0.8)'; // 添加文字发光效果
+                            cell.appendChild(arrowDiv);
+                        }
+                        
+                        // 添加起点和终点标识，增强视觉效果
+                        if (isStart) {
+                            const startMarker = document.createElement('div');
+                            startMarker.classList.add('absolute', 'inset-0', 'flex', 'items-center', 'justify-center', 'text-white', 'font-bold', 'text-xl');
+                            startMarker.textContent = '起点';
+                            startMarker.style.textShadow = '0 0 15px rgba(255, 255, 255, 1)';
+                            cell.appendChild(startMarker);
+                        } else if (isEnd) {
+                            const endMarker = document.createElement('div');
+                            endMarker.classList.add('absolute', 'inset-0', 'flex', 'items-center', 'justify-center', 'text-white', 'font-bold', 'text-xl');
+                            endMarker.textContent = '终点';
+                            endMarker.style.textShadow = '0 0 15px rgba(255, 255, 255, 1)';
+                            cell.appendChild(endMarker);
+                        } else {
+                            // 为中间路径点添加更明显的标记
+                            const pathMarker = document.createElement('div');
+                            pathMarker.classList.add('absolute', 'inset-0', 'flex', 'items-center', 'justify-center');
+                            pathMarker.innerHTML = '<div class="w-3 h-3 rounded-full bg-purple-300 opacity-70"></div>';
+                            cell.appendChild(pathMarker);
+                        }
+                    } else {
+                        cell.classList.add('bg-green-100', 'hover:bg-green-200'); // 非路径格子更明显，添加悬停效果
+                    }
+                    
+                    // 添加点击事件
+                    cell.addEventListener('click', () => {
+                        if (!isPath) {
+                            // 增强点击动画和视觉反馈，让用户明确知道点击了哪个格子
+                        cell.style.transform = 'scale(0.95)';
+                        cell.style.backgroundColor = '#bbf7d0'; // 更深的绿色作为点击反馈
+                        setTimeout(() => {
+                            cell.style.transform = 'scale(1)';
+                            cell.style.backgroundColor = '#dcfce7'; // 恢复悬停颜色
+                        }, 100);
+                        }
+                        handleCellClick(x, y);
+                    });
+                    
+                    // 为非路径格子添加更明显的悬停效果
+                    if (!isPath) {
+                        cell.addEventListener('mouseenter', () => {
+                            cell.style.backgroundColor = '#dcfce7';
+                        });
+                        
+                        cell.addEventListener('mouseleave', () => {
+                            cell.style.backgroundColor = '#f0fdf4';
+                        });
+                    }
+                    
+                    gameGrid.appendChild(cell);
+                }
+            }
+            
+            console.log("游戏网格创建完成，包含", gameState.gridSize * gameState.gridSize, "个格子");
+        }
+
+        // 创建防御塔选择器
+        function createTowerSelector() {
+            towerList.innerHTML = '';
+            
+            towerTypes.forEach(tower => {
+                const towerItem = document.createElement('div');
+                towerItem.classList.add('tower-item', 'p-3', 'rounded-lg', 'cursor-pointer', 'border', 'border-gray-200', 'hover:bg-gray-100', 'transition-all', 'duration-200');
+                
+                // 检查资源是否足够，不够则显示灰色
+                const canAfford = tower.cost <= gameState.resources;
+                if (!canAfford) {
+                    towerItem.classList.add('opacity-60');
+                }
+                
+                towerItem.dataset.type = tower.id;
+                
+                towerItem.innerHTML = `
+                    <div class="text-3xl mb-2 text-center">${tower.icon}</div>
+                    <h4 class="font-bold text-center">${tower.name}</h4>
+                    <p class="text-sm text-gray-600 text-center mb-2">${tower.description}</p>
+                    <div class="text-center ${canAfford ? 'text-green-600' : 'text-red-500'} font-bold">💰 ${tower.cost}</div>
+                `;
+                
+                towerItem.addEventListener('click', () => {
+                    if (canAfford) {
+                        selectTowerType(tower.id);
+                    } else {
+                        showNotification(`资源不足！需要 ${tower.cost}，当前只有 ${gameState.resources}`, 'error');
+                    }
+                });
+                
+                towerList.appendChild(towerItem);
+            });
+        }
+
+        // 选择防御塔类型
+        function selectTowerType(type) {
+            console.log("选择防御塔类型：", type);
+            
+            // 移除其他选择
+            document.querySelectorAll('.tower-item').forEach(item => {
+                item.classList.remove('selected', 'bg-primary/10', 'border-2', 'border-primary');
+                item.classList.add('hover:bg-gray-100');
+            });
+            
+            // 设置当前选择
+            const selectedItem = document.querySelector(`.tower-item[data-type="${type}"]`);
+            if (selectedItem) {
+                selectedItem.classList.add('selected', 'bg-primary/10', 'border-2', 'border-primary');
+                selectedItem.classList.remove('hover:bg-gray-100');
+                console.log("成功设置选择样式");
+            } else {
+                console.error("找不到对应的防御塔项：", type);
+            }
+            
+            gameState.selectedTowerType = type;
+            console.log("游戏状态中的选中防御塔类型已更新：", gameState.selectedTowerType);
+            
+            // 显示当前选择的防御塔信息
+            showSelectedTowerInfo(type);
+            
+            // 添加防御塔预览功能
+            enableTowerPreview(type);
+        }
+        
+        // 防御塔预览功能
+        let previewTowerElement = null;
+        function enableTowerPreview(towerType) {
+            // 首先移除任何现有的预览元素
+            disableTowerPreview();
+            
+            const tower = towerTypes.find(t => t.id === towerType);
+            if (!tower) return;
+            
+            // 为所有非路径格子添加鼠标悬停预览
+            document.querySelectorAll('.grid-cell:not(.bg-purple-600)').forEach(cell => {
+                const x = parseInt(cell.dataset.x);
+                const y = parseInt(cell.dataset.y);
+                
+                // 检查是否已经有防御塔
+                const hasTower = gameState.towers.some(t => t.x === x && t.y === y);
+                if (hasTower) return;
+                
+                // 鼠标进入时显示预览
+                cell.addEventListener('mouseenter', function showPreview() {
+                    if (previewTowerElement || !gameGrid) return;
+                    
+                    // 获取网格尺寸信息
+                    const gridRect = gameGrid.getBoundingClientRect();
+                    const cellSize = gridRect.width / gameState.gridSize;
+                    const xPos = x * cellSize;
+                    const yPos = y * cellSize;
+                    
+                    // 创建预览元素
+                    previewTowerElement = document.createElement('div');
+                    previewTowerElement.classList.add('tower-preview');
+                    
+                    // 设置预览样式
+                    previewTowerElement.style.position = 'absolute';
+                    previewTowerElement.style.left = `${xPos}px`;
+                    previewTowerElement.style.top = `${yPos}px`;
+                    previewTowerElement.style.width = `${cellSize}px`;
+                    previewTowerElement.style.height = `${cellSize}px`;
+                    previewTowerElement.style.display = 'flex';
+                    previewTowerElement.style.alignItems = 'center';
+                    previewTowerElement.style.justifyContent = 'center';
+                    previewTowerElement.style.fontSize = `${Math.max(12, Math.min(cellSize * 0.8, 36))}px`;
+                    previewTowerElement.style.lineHeight = '1';
+                    previewTowerElement.textContent = tower.icon;
+                    previewTowerElement.style.zIndex = '999'; // 低于实际防御塔但高于其他元素
+                    previewTowerElement.style.color = tower.color;
+                    previewTowerElement.style.opacity = '0.7'; // 半透明效果
+                    previewTowerElement.style.border = `2px dashed ${tower.color}`;
+                    previewTowerElement.style.borderRadius = '8px';
+                    previewTowerElement.style.pointerEvents = 'none';
+                    
+                    // 添加预览到游戏网格
+                    gameGrid.appendChild(previewTowerElement);
+                });
+                
+                // 鼠标离开时移除预览
+                cell.addEventListener('mouseleave', function hidePreview() {
+                    disableTowerPreview();
+                });
+            });
+        }
+        
+        // 禁用防御塔预览
+        function disableTowerPreview() {
+            if (previewTowerElement && previewTowerElement.parentNode) {
+                previewTowerElement.parentNode.removeChild(previewTowerElement);
+                previewTowerElement = null;
+            }
+        }
+        
+        // 显示当前选择的防御塔信息
+        function showSelectedTowerInfo(type) {
+            const towerType = towerTypes.find(t => t.id === type);
+            if (towerType) {
+                // 创建浮动提示
+                let infoElement = document.getElementById('selected-tower-info');
+                if (infoElement) {
+                    infoElement.remove();
+                }
+                
+                infoElement = document.createElement('div');
+                infoElement.id = 'selected-tower-info';
+                infoElement.classList.add('fixed', 'top-20', 'left-1/2', 'transform', '-translate-x-1/2', 'bg-white', 'p-4', 'rounded-lg', 'shadow-lg', 'z-40', 'text-center');
+                infoElement.innerHTML = `
+                    <h4 class="font-bold text-lg mb-2">已选择：${towerType.name}</h4>
+                    <p class="text-sm text-gray-600 mb-2">点击绿色格子放置防御塔</p>
+                `;
+                
+                document.body.appendChild(infoElement);
+                
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    if (infoElement && document.body.contains(infoElement)) {
+                        infoElement.classList.add('fade-out');
+                        setTimeout(() => infoElement.remove(), 500);
+                    }
+                }, 3000);
+            }
+        }
+
+        // 处理网格点击 - 精确版，确保防御塔放置的准确性
+        function handleCellClick(x, y) {
+            // 强制整数坐标，确保精确点击
+            x = parseInt(x);
+            y = parseInt(y);
+            
+            // 立即为被点击的格子添加强烈的视觉反馈，提高点击精度感知
+            const clickedCell = document.querySelector(`.grid-cell[data-x="${x}"][data-y="${y}"]`);
+            if (clickedCell && !clickedCell.classList.contains('bg-purple-600')) {
+                // 创建一个覆盖层作为点击反馈，这样不会影响原始格子样式
+                const feedbackElement = document.createElement('div');
+                feedbackElement.style.position = 'absolute';
+                feedbackElement.style.width = '100%';
+                feedbackElement.style.height = '100%';
+                feedbackElement.style.backgroundColor = 'rgba(34, 197, 94, 0.7)'; // 更明显的半透明绿色
+                feedbackElement.style.border = '3px solid #16a34a'; // 更粗的深绿色边框
+                feedbackElement.style.borderRadius = '6px';
+                feedbackElement.style.zIndex = '1000'; // 更高的z-index确保可见性
+                feedbackElement.style.pointerEvents = 'none';
+                
+                // 将反馈元素添加到格子中
+                clickedCell.style.position = 'relative'; // 确保格子是相对定位
+                clickedCell.appendChild(feedbackElement);
+                
+                // 添加点击动画，让反馈更加明显
+                feedbackElement.style.animation = 'clickFeedback 0.5s ease-out';
+                
+                // 2秒后移除反馈元素
+                setTimeout(() => {
+                    if (feedbackElement && feedbackElement.parentNode) {
+                        feedbackElement.style.opacity = '0';
+                        feedbackElement.style.transition = 'opacity 0.3s ease-out';
+                        
+                        // 动画结束后移除元素
+                        setTimeout(() => {
+                            if (feedbackElement.parentNode) {
+                                feedbackElement.parentNode.removeChild(feedbackElement);
+                            }
+                        }, 300);
+                    }
+                }, 2000);
+            }
+            
+            // 在头部添加CSS动画样式
+            if (!document.getElementById('game-styles')) {
+                const styleElement = document.createElement('style');
+                styleElement.id = 'game-styles';
+                styleElement.textContent = `
+                    @keyframes clickFeedback {
+                        0% { transform: scale(0.9); opacity: 0.9; }
+                        50% { transform: scale(1.05); opacity: 0.8; }
+                        100% { transform: scale(1); opacity: 0.7; }
+                    }
+                `;
+                document.head.appendChild(styleElement);
+            }
+            
+            console.log("格子点击事件触发：", x, y);
+            
+            // 检查坐标是否有效
+            if (isNaN(x) || isNaN(y) || x < 0 || x >= gameState.gridSize || y < 0 || y >= gameState.gridSize) {
+                console.error("无效的格子坐标：", x, y);
+                showNotification("请点击有效的格子位置", 'error');
+                return;
+            }
+            
+            // 检查是否在路径上
+            const isPath = gameState.paths.some(path => path[0] === x && path[1] === y);
+            if (isPath) {
+                showNotification("不能在路径上建造防御塔", 'warning');
+                console.log("点击了路径格子");
+                return;
+            }
+            
+            // 检查是否已经有防御塔
+            const hasTower = gameState.towers.some(tower => tower.x === x && tower.y === y);
+            if (hasTower) {
+                showNotification("该位置已有防御塔", 'warning');
+                console.log("该位置已有防御塔");
+                return;
+            }
+            
+            // 检查是否选择了防御塔类型
+            if (!gameState.selectedTowerType) {
+                showNotification("请先选择防御塔类型", 'info');
+                console.log("未选择防御塔类型");
+                return;
+            }
+            
+            // 检查资源是否足够 - 修复资源计算错误
+            const towerType = towerTypes.find(t => t.id === gameState.selectedTowerType);
+            if (!towerType) {
+                showNotification("无效的防御塔类型", 'error');
+                return;
+            }
+            
+            // 确保资源显示和实际资源值一致
+            const currentResources = gameState.resources;
+            if (towerType.cost > currentResources) {
+                showNotification(`资源不足！需要 ${towerType.cost}，当前只有 ${currentResources}`, 'error');
+                console.log(`资源不足：需要 ${towerType.cost}，当前只有 ${currentResources}`);
+                return;
+            }
+            
+            // 创建防御塔
+            console.log("在位置", x, y, "建造防御塔", gameState.selectedTowerType);
+            
+            try {
+                createTower(x, y, gameState.selectedTowerType);
+                console.log("防御塔创建成功，塔列表长度：", gameState.towers.length);
+                
+                // 强制重新渲染防御塔显示
+                setTimeout(() => {
+                    updateTowerDisplay();
+                    console.log("强制更新防御塔显示");
+                }, 100);
+                
+                // 显示放置成功提示
+                showNotification(`成功放置 ${towerType.name}！`, 'success');
+                
+                // 添加放置成功的视觉反馈，强调精确的放置位置
+                setTimeout(() => {
+                    const cell = document.querySelector(`.grid-cell[data-x="${x}"][data-y="${y}"]`);
+                    if (cell) {
+                        // 闪烁效果，强调放置位置
+                        const flashEffect = document.createElement('div');
+                        flashEffect.style.position = 'absolute';
+                        flashEffect.style.left = `${x * cellSize}px`;
+                        flashEffect.style.top = `${y * cellSize}px`;
+                        flashEffect.style.width = `${cellSize}px`;
+                        flashEffect.style.height = `${cellSize}px`;
+                        flashEffect.style.backgroundColor = 'rgba(72, 187, 120, 0.3)';
+                        flashEffect.style.borderRadius = '50%';
+                        flashEffect.style.zIndex = '500';
+                        flashEffect.style.pointerEvents = 'none';
+                        flashEffect.style.animation = 'pulse 0.5s ease-out';
+                        
+                        gameGrid.appendChild(flashEffect);
+                        
+                        // 动画结束后移除
+                        setTimeout(() => {
+                            if (flashEffect.parentNode) {
+                                flashEffect.parentNode.removeChild(flashEffect);
+                            }
+                        }, 500);
+                    }
+                }, 100);
+            } catch (error) {
+                console.error("创建防御塔时出错：", error);
+                showNotification("创建防御塔失败，请重试", 'error');
+            }
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            // 移除旧的通知
+            const oldNotifications = document.querySelectorAll('.notification');
+            oldNotifications.forEach(notif => notif.remove());
+            
+            // 创建新通知
+            const notification = document.createElement('div');
+            notification.classList.add('notification', 'fixed', 'bottom-20', 'left-1/2', 'transform', '-translate-x-1/2', 'px-6', 'py-3', 'rounded-lg', 'shadow-lg', 'z-50', 'text-white', 'font-medium', 'text-center', 'transition-all', 'duration-300', 'fade-in');
+            
+            // 根据类型设置样式
+            if (type === 'success') {
+                notification.classList.add('bg-green-500');
+            } else if (type === 'error') {
+                notification.classList.add('bg-red-500');
+            } else if (type === 'warning') {
+                notification.classList.add('bg-yellow-500');
+            } else {
+                notification.classList.add('bg-blue-500');
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // 3秒后淡出
+            setTimeout(() => {
+                notification.classList.add('fade-out');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 500);
+            }, 3000);
+        }
+
+        // 创建防御塔
+        function createTower(x, y, type) {
+            console.log("进入createTower函数");
+            
+            const towerType = towerTypes.find(t => t.id === type);
+            if (!towerType) {
+                console.error("找不到防御塔类型：", type);
+                return;
+            }
+            
+            console.log("找到防御塔类型：", towerType.name);
+            
+            // 再次检查资源是否足够，确保资源计算的准确性
+            if (towerType.cost > gameState.resources) {
+                console.error(`严重错误：资源不足，需要 ${towerType.cost}，当前只有 ${gameState.resources}`);
+                showNotification(`资源不足！需要 ${towerType.cost}，当前只有 ${gameState.resources}`, 'error');
+                return;
+            }
+            
+            // 扣除资源 - 确保准确扣除
+            gameState.resources = Math.max(0, gameState.resources - towerType.cost);
+            console.log("扣除资源后：", gameState.resources);
+            
+            // 添加到防御塔列表
+            const tower = {
+                id: `tower-${Date.now()}`,
+                x: x,
+                y: y,
+                type: type,
+                damage: towerType.damage,
+                range: towerType.range,
+                cooldown: towerType.cooldown,
+                lastAttack: 0,
+                color: towerType.color,
+                icon: towerType.icon,
+                health: 3, // 防御塔初始生命值
+                maxHealth: 3 // 防御塔最大生命值
+            };
+            
+            gameState.towers.push(tower);
+            console.log("防御塔已添加到列表，当前塔数量：", gameState.towers.length);
+            console.log("添加的防御塔详情：", tower);
+            
+            // 一次性更新所有显示，避免重复调用
+            updateGameStatus(); // 更新资源、生命值等显示
+            updateTowerDisplay(); // 更新防御塔显示
+            createTowerSelector(); // 更新防御塔选择器，确保资源状态显示正确
+        }
+
+        // 更新防御塔显示 - 完全简化和优化，确保防御塔能够正确显示
+        function updateTowerDisplay() {
+            // 确保gameGrid存在
+            if (!gameGrid) {
+                console.error("gameGrid元素未找到");
+                showNotification("游戏错误：找不到游戏区域", 'error');
+                return;
+            }
+            
+            // 清除所有防御塔显示
+            document.querySelectorAll('.tower').forEach(t => t.remove());
+            
+            // 显示所有防御塔
+            gameState.towers.forEach(tower => {
+                // 获取gameGrid的实际尺寸和样式信息
+                const gridRect = gameGrid.getBoundingClientRect();
+                const cellSize = gridRect.width / gameState.gridSize;
+                
+                // 极高精度的位置计算，确保防御塔完全对齐格子
+                // 使用Math.round确保像素级精确对齐
+                const xPos = Math.round(tower.x * cellSize);
+                const yPos = Math.round(tower.y * cellSize);
+                
+                // 验证位置计算的准确性
+                console.log(`防御塔 ${tower.id} 位置计算: x=${tower.x}, y=${tower.y}, 屏幕位置: x=${xPos}, y=${yPos}`);
+                
+                // 创建一个简单直接的防御塔元素
+                const towerElement = document.createElement('div');
+                towerElement.classList.add('tower');
+                
+                // 使用非常明显的样式，确保防御塔绝对可见
+                towerElement.style.position = 'absolute';
+                towerElement.style.left = `${xPos}px`;
+                towerElement.style.top = `${yPos}px`;
+                towerElement.style.width = `${cellSize}px`;
+                towerElement.style.height = `${cellSize}px`;
+                towerElement.style.display = 'flex';
+                towerElement.style.alignItems = 'center';
+                towerElement.style.justifyContent = 'center';
+                
+                // 更精确的居中对齐和字体大小计算
+                const fontSize = Math.max(12, Math.min(cellSize * 0.8, 36)); // 确保字体大小在合理范围内
+                towerElement.style.fontSize = `${fontSize}px`;
+                towerElement.style.lineHeight = '1'; // 精确的行高
+                
+                towerElement.textContent = tower.icon;
+                towerElement.style.zIndex = '1000'; // 极高的z-index确保绝对可见
+                towerElement.style.color = tower.color; // 使用塔的颜色
+                towerElement.style.textShadow = '2px 2px 4px rgba(0,0,0,0.5)'; // 添加阴影增强可见性
+                
+                // 增强的样式，确保防御塔位置更精确
+                towerElement.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'; // 稍微明显的背景色
+                towerElement.style.borderRadius = '8px'; // 添加圆角
+                towerElement.style.border = '2px solid ' + tower.color; // 边框颜色与图标一致
+                towerElement.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.3)'; // 添加阴影
+                towerElement.style.pointerEvents = 'none'; // 防止防御塔元素干扰网格点击
+                
+                // 为确保防御塔完全覆盖在格子上，添加一个额外的背景层
+                const towerBackground = document.createElement('div');
+                towerBackground.style.position = 'absolute';
+                towerBackground.style.inset = '0';
+                towerBackground.style.backgroundColor = 'rgba(0, 0, 0, 0.1)';
+                towerBackground.style.borderRadius = '8px';
+                towerBackground.style.zIndex = '-1';
+                towerElement.appendChild(towerBackground);
+                
+                // 添加防御塔生命值显示
+                if (tower.health !== undefined) {
+                    const healthIndicator = document.createElement('div');
+                    healthIndicator.style.position = 'absolute';
+                    healthIndicator.style.bottom = '4px';
+                    healthIndicator.style.left = '50%';
+                    healthIndicator.style.transform = 'translateX(-50%)';
+                    healthIndicator.style.width = '80%';
+                    healthIndicator.style.height = '6px';
+                    healthIndicator.style.backgroundColor = '#ddd';
+                    healthIndicator.style.borderRadius = '3px';
+                    healthIndicator.style.zIndex = '1001';
+                    
+                    const healthBar = document.createElement('div');
+                    healthBar.style.height = '100%';
+                    healthBar.style.backgroundColor = tower.health > 2 ? '#2ecc71' : tower.health > 1 ? '#f39c12' : '#e74c3c';
+                    healthBar.style.borderRadius = '3px';
+                    healthBar.style.width = `${(tower.health / tower.maxHealth) * 100}%`;
+                    
+                    healthIndicator.appendChild(healthBar);
+                    towerElement.appendChild(healthIndicator);
+                }
+                
+                // 直接添加到gameGrid
+                gameGrid.appendChild(towerElement);
+                
+                // 添加放置动画，强调防御塔的准确位置
+                towerElement.style.transform = 'scale(0.8)';
+                towerElement.style.opacity = '0.8';
+                setTimeout(() => {
+                    towerElement.style.transform = 'scale(1)';
+                    towerElement.style.opacity = '1';
+                    towerElement.style.transition = 'transform 0.2s ease-out, opacity 0.2s ease-out';
+                }, 10);
+            });
+        }
+
+        // 开始新波次 - 增强版，添加游戏阶段管理
+        function startNewWave() {
+            if (gameState.isWaveActive || gameState.currentWave > gameState.maxWaves) return;
+            
+            // 设置游戏阶段为战斗阶段
+            gameState.gamePhase = 'battle';
+            
+            console.log("开始新波次:", gameState.currentWave);
+            gameState.isWaveActive = true;
+            gameState.waveProgress = 0;
+            startWaveBtn.disabled = true;
+            startWaveBtn.textContent = '波次进行中...';
+            
+            // 显示波次开始提示
+            showNotification(`第 ${gameState.currentWave} 波敌人来袭！`, 'warning');
+            
+            // 生成敌人
+            generateEnemiesForWave(gameState.currentWave);
+        }
+
+        // 为波次生成敌人
+        function generateEnemiesForWave(wave) {
+            const enemyCount = 5 + wave * 2;
+            let spawnedCount = 0;
+            
+            // 根据波次调整生成间隔，波次越高，生成越快
+            const baseInterval = 1200;
+            const interval = Math.max(400, baseInterval - wave * 80); // 确保间隔不会太小
+            
+            const spawnInterval = setInterval(() => {
+                if (spawnedCount >= enemyCount) {
+                    clearInterval(spawnInterval);
+                    return;
+                }
+                
+                // 随机选择敌人类型，波次越高，强敌概率越大
+                let enemyType;
+                const rand = Math.random();
+                if (rand < 0.5 - wave * 0.05) {
+                    enemyType = enemyTypes[0]; // 细菌
+                } else if (rand < 0.7 - wave * 0.03) {
+                    enemyType = enemyTypes[1]; // 病毒
+                } else if (rand < 0.9 - wave * 0.02) {
+                    enemyType = enemyTypes[2]; // 真菌
+                } else {
+                    enemyType = enemyTypes[3]; // 寄生虫
+                }
+                
+                // 增强敌人属性
+                const enhancedHealth = enemyType.health * (1 + wave * 0.2);
+                const enhancedSpeed = enemyType.speed * (1 + wave * 0.05);
+                
+                // 创建敌人
+                createEnemy(enemyType.id, enhancedHealth, enhancedSpeed, enemyType.reward, enemyType.icon, enemyType.color);
+                spawnedCount++;
+                
+                // 播放生成音效（如果支持）
+                playSound('spawn');
+            }, interval); // 使用动态计算的间隔，波次越高生成越快
+        }
+
+        // 创建敌人
+        function createEnemy(type, health, speed, reward, icon, color) {
+            const startX = gameState.paths[0][0];
+            const startY = gameState.paths[0][1];
+            
+            const enemy = {
+                id: `enemy-${Date.now()}`,
+                x: startX,
+                y: startY,
+                pathIndex: 0,
+                health: health,
+                maxHealth: health,
+                speed: speed,
+                reward: reward,
+                type: type,
+                icon: icon,
+                color: color,
+                // 添加敌人等级标记
+                level: gameState.currentWave,
+                // 添加击中动画状态
+                hitState: 0
+            };
+            
+            gameState.enemies.push(enemy);
+            
+            // 添加生成特效
+            createSpawnEffect(startX, startY, color);
+            
+            updateEnemyDisplay();
+        }
+
+        // 更新敌人显示
+        function updateEnemyDisplay() {
+            // 清除所有敌人显示
+            document.querySelectorAll('.enemy').forEach(e => e.remove());
+            
+            // 显示所有敌人
+            gameState.enemies.forEach(enemy => {
+                const enemyElement = document.createElement('div');
+                enemyElement.classList.add('enemy', 'absolute', 'transition-all', 'duration-100');
+                
+                // 计算位置
+                const cellSize = gameGrid.clientWidth / gameState.gridSize;
+                const xPos = enemy.x * cellSize + cellSize / 2;
+                const yPos = enemy.y * cellSize + cellSize / 2;
+                
+                enemyElement.style.left = `${xPos}px`;
+                enemyElement.style.top = `${yPos}px`;
+                enemyElement.style.transform = `translate(-50%, -50%) scale(${1 + enemy.hitState * 0.3})`;
+                enemyElement.style.fontSize = '28px'; // 增大敌人图标
+                enemyElement.textContent = enemy.icon;
+                enemyElement.style.zIndex = '10'; // 确保敌人显示在最上层
+                enemyElement.style.filter = `brightness(${1 - enemy.hitState * 0.3})`; // 击中时变暗
+                
+                // 添加敌人等级标识
+                if (enemy.level > 1) {
+                    const levelBadge = document.createElement('div');
+                    levelBadge.classList.add('absolute', 'top-0', 'right-0', 'bg-red-600', 'text-white', 'text-xs', 'font-bold', 'px-1', 'py-0.5', 'rounded-full');
+                    levelBadge.textContent = enemy.level;
+                    enemyElement.appendChild(levelBadge);
+                }
+                
+                // 添加生命值条
+                const healthBar = document.createElement('div');
+                healthBar.classList.add('progress-bar', 'absolute', 'bottom-0', 'left-0', 'right-0', 'h-2', 'mb-2');
+                healthBar.style.transform = 'translateY(100%)';
+                healthBar.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                
+                const healthFill = document.createElement('div');
+                healthFill.classList.add('progress-fill');
+                healthFill.style.width = `${(enemy.health / enemy.maxHealth) * 100}%`;
+                healthFill.style.backgroundColor = enemy.color;
+                
+                healthBar.appendChild(healthFill);
+                enemyElement.appendChild(healthBar);
+                
+                gameGrid.appendChild(enemyElement);
+            });
+        }
+
+        // 创建子弹
+        function createBullet(tower, enemy) {
+            // 获取塔类型信息
+            const towerType = towerTypes.find(t => t.id === tower.type);
+            let actualDamage = tower.damage;
+            
+            // 处理特殊效果
+            if (towerType.specialEffect === 'bonusDamage' && enemy.type === towerType.bonusAgainst) {
+                actualDamage *= towerType.bonusMultiplier;
+            }
+            
+            const bullet = {
+                id: `bullet-${Date.now()}`,
+                x: tower.x,
+                y: tower.y,
+                targetX: enemy.x,
+                targetY: enemy.y,
+                targetId: enemy.id,
+                damage: actualDamage,
+                speed: 0.2,
+                color: towerType.color,
+                towerType: tower.type
+            };
+            
+            gameState.bullets.push(bullet);
+            
+            // 播放射击音效
+            playSound('shoot');
+        }
+
+        // 更新子弹显示
+        function updateBulletDisplay() {
+            // 清除所有子弹显示
+            document.querySelectorAll('.bullet').forEach(b => b.remove());
+            
+            // 显示所有子弹
+            gameState.bullets.forEach(bullet => {
+                const bulletElement = document.createElement('div');
+                bulletElement.classList.add('bullet');
+                
+                // 设置子弹颜色
+                const towerType = towerTypes.find(t => t.id === bullet.towerType);
+                if (towerType) {
+                    bulletElement.style.backgroundColor = towerType.color;
+                }
+                
+                // 计算位置
+                const cellSize = gameGrid.clientWidth / gameState.gridSize;
+                const xPos = bullet.x * cellSize + cellSize / 2;
+                const yPos = bullet.y * cellSize + cellSize / 2;
+                
+                bulletElement.style.left = `${xPos}px`;
+                bulletElement.style.top = `${yPos}px`;
+                bulletElement.style.width = '8px'; // 增大子弹尺寸
+                bulletElement.style.height = '8px';
+                
+                gameGrid.appendChild(bulletElement);
+            });
+        }
+
+        // 更新游戏状态显示
+        function updateGameStatus() {
+            currentWave.textContent = `${gameState.currentWave}/${gameState.maxWaves}`;
+            waveProgress.style.width = `${gameState.waveProgress}%`;
+            health.textContent = gameState.health;
+            healthProgress.style.width = `${(gameState.health / 10) * 100}%`;
+            resources.textContent = gameState.resources;
+        }
+
+        // 游戏更新循环 - 优化版，根据游戏阶段执行不同逻辑
+        function gameUpdate() {
+            const now = Date.now();
+            
+            // 根据游戏阶段执行不同逻辑
+            if (gameState.gamePhase === 'battle') {
+                // 战斗阶段：执行所有游戏逻辑
+                
+                // 更新敌人
+                updateEnemies(now);
+                
+                // 更新防御塔攻击
+                updateTowers(now);
+                
+                // 更新子弹
+                updateBullets(now);
+                
+                // 更新特效
+                updateEffects(now);
+                
+                // 检查波次是否结束
+                checkWaveEnd();
+                
+                // 检查游戏结束条件
+                checkGameOver();
+            } else if (gameState.gamePhase === 'preparation') {
+                // 准备阶段：只更新UI相关内容，不执行战斗逻辑
+                updateEffects(now);
+            }
+        }
+        
+        // 正式开始游戏 - 在玩家点击开始后调用
+        function startGameProperly() {
+            // 启动游戏循环，但只执行准备阶段的逻辑
+            gameState.gameLoop = setInterval(gameUpdate, 50);
+            
+            // 设置游戏阶段为准备阶段
+            gameState.gamePhase = 'preparation';
+            
+            // 显示准备就绪提示
+            showNotification('游戏准备就绪！选择防御塔并放置在绿色格子上，然后点击"开始波次"按钮开始游戏。', 'info');
+            
+            console.log('游戏已正式开始，当前阶段：准备阶段');
+        }
+
+        // 更新敌人
+        function updateEnemies(now) {
+            // 只在战斗阶段执行敌人更新逻辑
+            if (gameState.gamePhase !== 'battle') return;
+            
+            // 处理持续伤害效果
+            gameState.enemies.forEach(enemy => {
+                // 重置击中状态
+                if (enemy.hitState > 0) {
+                    enemy.hitState -= 0.1;
+                }
+                if (enemy.dot && now >= enemy.dot.nextDamageTime) {
+                    enemy.health -= enemy.dot.damage;
+                    enemy.dot.damageCount++;
+                    
+                    // 创建持续伤害特效
+                    createDotEffectVisual(enemy.x, enemy.y);
+                    
+                    // 检查是否结束
+                    if (enemy.dot.damageCount >= enemy.dot.maxCount) {
+                        delete enemy.dot;
+                    } else {
+                        enemy.dot.nextDamageTime = now + enemy.dot.interval;
+                    }
+                    
+                    // 检查敌人是否因持续伤害死亡
+                    if (enemy.health <= 0) {
+                        // 增加资源
+                        gameState.resources += enemy.reward;
+                        
+                        // 显示资源获取特效
+                        showResourceGain(enemy.x, enemy.y, enemy.reward);
+                        
+                        // 更新波次进度
+                        gameState.waveProgress = Math.min(100, 
+                            (1 - gameState.enemies.length / 
+                            (5 + gameState.currentWave * 2)) * 100
+                        );
+                        
+                        // 移除敌人
+                        const enemyIndex = gameState.enemies.findIndex(e => e.id === enemy.id);
+                        if (enemyIndex !== -1) {
+                            gameState.enemies.splice(enemyIndex, 1);
+                        }
+                        
+                        // 播放死亡音效
+                        playSound('death');
+                        updateGameStatus();
+                        return;
+                    }
+                }
+            });
+            
+            // 移动敌人 - 确保严格沿着紫色路径移动
+            gameState.enemies.forEach(enemy => {
+                // 1. 确保敌人严格在紫色路径上：强制重置到紫色路径起点
+                if (enemy.pathIndex < 0 || enemy.pathIndex >= gameState.paths.length) {
+                    enemy.x = gameState.paths[0][0];
+                    enemy.y = gameState.paths[0][1];
+                    enemy.pathIndex = 0;
+                    return;
+                }
+                
+                // 2. 检查是否到达路径终点
+                if (enemy.pathIndex >= gameState.paths.length - 1) {
+                    // 敌人到达终点，扣除生命值
+                    gameState.health -= 1;
+                    
+                    // 移除敌人
+                    const index = gameState.enemies.findIndex(e => e.id === enemy.id);
+                    if (index !== -1) {
+                        gameState.enemies.splice(index, 1);
+                    }
+                    
+                    updateGameStatus();
+                    return;
+                }
+                
+                // 3. 获取当前点和下一个点（紫色路径上的点）
+                const currentPoint = gameState.paths[enemy.pathIndex];
+                const nextPoint = gameState.paths[enemy.pathIndex + 1];
+                
+                // 确保路径点存在
+                if (!currentPoint || !nextPoint) {
+                    return;
+                }
+                
+                // 4. 严格的紫色路径跟随逻辑：敌人只能沿着紫色路径上的点移动
+                // 大幅降低移动速度，使敌人移动缓慢且可控
+                if (gameState.gamePhase === 'battle') {
+                    // 强制敌人向紫色路径的下一个点移动，速度系数降低到0.05
+                    const moveSpeed = 0.05; // 极低的移动速度系数
+                    
+                    // 计算移动方向
+                    const dx = nextPoint[0] - enemy.x;
+                    const dy = nextPoint[1] - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 0.01) {
+                        // 计算移动距离，确保速度缓慢
+                        const moveX = (dx / distance) * moveSpeed;
+                        const moveY = (dy / distance) * moveSpeed;
+                        
+                        // 更新敌人位置
+                        enemy.x += moveX;
+                        enemy.y += moveY;
+                        
+                        // 5. 当接近目标点时，直接移动到下一个路径点
+                        if (distance < 0.1) {
+                            enemy.x = nextPoint[0];
+                            enemy.y = nextPoint[1];
+                            enemy.pathIndex++;
+                        }
+                    } else {
+                        // 已经非常接近目标点，直接到达并进入下一个路径点
+                        enemy.x = nextPoint[0];
+                        enemy.y = nextPoint[1];
+                        enemy.pathIndex++;
+                    }
+                }
+            });
+            
+            updateEnemyDisplay();
+        }
+
+        // 更新防御塔攻击
+        function updateTowers(now) {
+            gameState.towers.forEach(tower => {
+                // 检查冷却时间
+                if (now - tower.lastAttack < tower.cooldown) return;
+                
+                // 获取塔类型信息
+                const towerType = towerTypes.find(t => t.id === tower.type);
+                
+                // 处理不同类型防御塔的特殊能力
+                if (towerType.specialEffect === 'heal') {
+                    // 红细胞治疗功能
+                    healNearbyTowers(tower, towerType);
+                    tower.lastAttack = now;
+                } else {
+                    // 常规攻击塔
+                    // 寻找范围内的敌人
+                    const targetEnemy = findEnemyInRange(tower);
+                    if (!targetEnemy) return;
+                    
+                    // 攻击敌人
+                    createBullet(tower, targetEnemy);
+                    tower.lastAttack = now;
+                }
+            });
+        }
+        
+        // 治疗附近的防御塔
+        function healNearbyTowers(healerTower, towerType) {
+            let healedTowers = 0;
+            
+            // 寻找范围内的其他防御塔
+            gameState.towers.forEach(tower => {
+                // 不治疗自己
+                if (tower.id === healerTower.id) return;
+                
+                // 计算距离
+                const distance = Math.sqrt(
+                    Math.pow(tower.x - healerTower.x, 2) + 
+                    Math.pow(tower.y - healerTower.y, 2)
+                );
+                
+                // 如果在治疗范围内且生命值未满
+                if (distance <= towerType.healRadius && tower.health < tower.maxHealth) {
+                    // 恢复生命值
+                    tower.health = Math.min(tower.health + towerType.healAmount, tower.maxHealth);
+                    
+                    // 创建治疗特效
+                    createHealEffect(tower.x, tower.y);
+                    
+                    healedTowers++;
+                }
+            });
+            
+            // 如果治疗了至少一个防御塔，显示效果
+            if (healedTowers > 0) {
+                // 创建治疗者的特效
+                createHealerEffect(healerTower.x, healerTower.y);
+            }
+        }
+        
+        // 创建治疗特效
+        function createHealEffect(x, y) {
+            createEffect(x, y, 'heal', 1000, '#2ecc71');
+        }
+        
+        // 创建治疗者特效
+        function createHealerEffect(x, y) {
+            createEffect(x, y, 'healer', 1500, '#3498db');
+        }
+
+        // 寻找范围内的敌人
+        function findEnemyInRange(tower) {
+            const cellSize = gameGrid.clientWidth / gameState.gridSize;
+            let closestEnemy = null;
+            let minDistance = Infinity;
+            
+            gameState.enemies.forEach(enemy => {
+                const distance = Math.sqrt(
+                    Math.pow(enemy.x - tower.x, 2) + 
+                    Math.pow(enemy.y - tower.y, 2)
+                );
+                
+                if (distance <= tower.range && distance < minDistance) {
+                    minDistance = distance;
+                    closestEnemy = enemy;
+                }
+            });
+            
+            return closestEnemy;
+        }
+
+        // 更新子弹
+        function updateBullets(now) {
+            const bulletsToRemove = [];
+            
+            gameState.bullets.forEach(bullet => {
+                // 寻找目标敌人
+                const targetEnemy = gameState.enemies.find(e => e.id === bullet.targetId);
+                if (!targetEnemy) {
+                    bulletsToRemove.push(bullet.id);
+                    return;
+                }
+                
+                // 更新目标位置
+                bullet.targetX = targetEnemy.x;
+                bullet.targetY = targetEnemy.y;
+                
+                // 计算移动方向
+                const dx = bullet.targetX - bullet.x;
+                const dy = bullet.targetY - bullet.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // 检查是否到达目标
+                if (distance < 0.1) {
+                    // 处理特殊效果
+                    const towerType = towerTypes.find(t => t.id === bullet.towerType);
+                    
+                    // 基础伤害
+                    targetEnemy.health -= bullet.damage;
+                    
+                    // 范围伤害效果
+                    if (towerType.specialEffect === 'splash') {
+                        createSplashEffect(targetEnemy.x, targetEnemy.y, towerType.splashRadius, towerType.splashDamage);
+                    }
+                    
+                    // 持续伤害效果
+                    if (towerType.specialEffect === 'dot') {
+                        addDotEffect(targetEnemy, towerType.dotDamage, towerType.dotDuration, towerType.dotInterval);
+                    }
+                    
+                    // 添加击中效果
+                    createHitEffect(targetEnemy.x, targetEnemy.y, towerType.color);
+                    
+                    // 检查敌人是否死亡
+                    if (targetEnemy.health <= 0) {
+                        // 增加资源
+                        gameState.resources += targetEnemy.reward;
+                        
+                        // 显示资源获取特效
+                        showResourceGain(targetEnemy.x, targetEnemy.y, targetEnemy.reward);
+                        
+                        // 更新波次进度
+                        gameState.waveProgress = Math.min(100, 
+                            (1 - gameState.enemies.length / 
+                            (5 + gameState.currentWave * 2)) * 100
+                        );
+                        
+                        // 移除敌人
+                        const enemyIndex = gameState.enemies.findIndex(e => e.id === targetEnemy.id);
+                        if (enemyIndex !== -1) {
+                            gameState.enemies.splice(enemyIndex, 1);
+                        }
+                        
+                        // 播放死亡音效
+                        playSound('death');
+                    } else {
+                        // 播放击中音效
+                        playSound('hit');
+                    }
+                    
+                    bulletsToRemove.push(bullet.id);
+                    updateGameStatus();
+                    return;
+                }
+                
+                // 移动子弹
+                const moveX = (dx / distance) * bullet.speed * gameState.gameSpeed;
+                const moveY = (dy / distance) * bullet.speed * gameState.gameSpeed;
+                
+                bullet.x += moveX;
+                bullet.y += moveY;
+            });
+            
+            // 移除已命中的子弹
+            gameState.bullets = gameState.bullets.filter(bullet => 
+                !bulletsToRemove.includes(bullet.id)
+            );
+            
+            updateBulletDisplay();
+        }
+
+        // 检查波次是否结束
+        function checkWaveEnd() {
+            if (gameState.isWaveActive && gameState.enemies.length === 0) {
+                // 波次结束
+                gameState.isWaveActive = false;
+                gameState.currentWave++;
+                
+                // 增加资源奖励
+                const reward = 50 + gameState.currentWave * 10;
+                gameState.resources += reward;
+                
+                // 显示波次完成特效
+                showWaveCompleteMessage(reward);
+                
+                // 更新UI
+                startWaveBtn.disabled = false;
+                startWaveBtn.textContent = '开始波次';
+                
+                updateGameStatus();
+                
+                // 播放胜利音效
+                playSound('victory');
+            }
+        }
+
+        // 检查游戏结束条件
+        function checkGameOver() {
+            // 检查失败条件
+            if (gameState.health <= 0) {
+                clearInterval(gameState.gameLoop);
+                
+                // 创建游戏结束遮罩
+                createGameOverScreen('游戏结束', '你未能保护好细胞免受病原体的侵害。');
+            }
+            
+            // 检查胜利条件
+            if (gameState.currentWave > gameState.maxWaves && gameState.enemies.length === 0) {
+                clearInterval(gameState.gameLoop);
+                
+                // 创建游戏胜利遮罩
+                createGameOverScreen('恭喜你胜利了！', '你成功保护了细胞免受10波病原体的侵害！');
+            }
+        }
+
+        // 添加事件监听器
+        function addEventListeners() {
+            // 开始波次按钮
+            startWaveBtn.addEventListener('click', startNewWave);
+            
+            // 为开始波次按钮添加悬停效果
+            startWaveBtn.addEventListener('mouseenter', function() {
+                if (!gameState.isWaveActive) {
+                    this.classList.add('pulse-animation');
+                }
+            });
+            
+            startWaveBtn.addEventListener('mouseleave', function() {
+                this.classList.remove('pulse-animation');
+            });
+            
+            // 显示更多科学知识
+            showMoreInfo.addEventListener('click', () => {
+                if (gameState.selectedTowerType) {
+                    const towerType = towerTypes.find(t => t.id === gameState.selectedTowerType);
+                    if (towerType && towerType.scienceInfo) {
+                        scienceInfo.innerHTML = `<p class="mb-3">${towerType.scienceInfo}</p>`;
+                    }
+                } else {
+                    scienceInfo.innerHTML = `
+                        <p class="mb-3">免疫系统是身体抵抗感染和疾病的复杂网络。它包括多种类型的细胞、组织和器官，共同协作保护身体。</p>
+                        <p class="mb-3">免疫细胞主要分为两大类：吞噬细胞（如中性粒细胞和巨噬细胞）和淋巴细胞（如T细胞和B细胞）。</p>
+                        <p>选择一个防御细胞类型查看更详细的科学知识。</p>
+                    `;
+                }
+            });
+            
+            // 返回顶部按钮
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopButton.classList.remove('opacity-0', 'invisible');
+                    backToTopButton.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTopButton.classList.remove('opacity-100', 'visible');
+                    backToTopButton.classList.add('opacity-0', 'invisible');
+                }
+            });
+            
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // 导航栏滚动效果
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 10) {
+                    navbar.classList.add('shadow-md');
+                    navbar.classList.remove('shadow-sm');
+                } else {
+                    navbar.classList.add('shadow-sm');
+                    navbar.classList.remove('shadow-md');
+                }
+            });
+        }
+
+        // 页面加载完成后初始化游戏
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM加载完成，开始初始化游戏...");
+            
+            // 确保所有DOM元素都已加载
+            setTimeout(initGame, 100);
+        });
+        
+        // 窗口大小改变时重新计算游戏网格
+        window.addEventListener('resize', function() {
+            if (gameGrid) {
+                updateTowerDisplay();
+                updateEnemyDisplay();
+                updateBulletDisplay();
+                updateEffectsDisplay();
+            }
+        });
+        
+        // 新增：特效系统
+        function createEffect(x, y, type, duration = 1000, color = '#ffeb3b') {
+            const effect = {
+                id: `effect-${Date.now()}`,
+                x: x,
+                y: y,
+                type: type,
+                startTime: Date.now(),
+                duration: duration,
+                color: color
+            };
+            
+            gameState.effects.push(effect);
+        }
+        
+        function updateEffects(now) {
+            // 移除已完成的特效
+            gameState.effects = gameState.effects.filter(effect => {
+                return now - effect.startTime < effect.duration;
+            });
+            
+            // 更新特效显示
+            updateEffectsDisplay();
+        }
+        
+        function updateEffectsDisplay() {
+            // 清除所有特效显示
+            document.querySelectorAll('.game-effect').forEach(e => e.remove());
+            
+            // 显示所有特效
+            gameState.effects.forEach(effect => {
+                const effectElement = document.createElement('div');
+                effectElement.classList.add('game-effect');
+                
+                // 设置特效样式
+                if (effect.type === 'hit') {
+                    effectElement.style.width = '20px';
+                    effectElement.style.height = '20px';
+                    effectElement.style.borderRadius = '50%';
+                    effectElement.style.backgroundColor = effect.color;
+                    effectElement.style.opacity = '0.6';
+                } else if (effect.type === 'splash') {
+                    effectElement.style.width = '40px';
+                    effectElement.style.height = '40px';
+                    effectElement.style.borderRadius = '50%';
+                    effectElement.style.border = `3px solid ${effect.color}`;
+                    effectElement.style.opacity = '0.5';
+                } else if (effect.type === 'heal') {
+                    effectElement.style.width = '30px';
+                    effectElement.style.height = '30px';
+                    effectElement.style.borderRadius = '50%';
+                    effectElement.style.backgroundColor = effect.color;
+                    effectElement.style.opacity = '0.4';
+                    effectElement.style.boxShadow = `0 0 15px ${effect.color}`;
+                    effectElement.style.animation = 'healEffect 1s forwards';
+                } else if (effect.type === 'healer') {
+                    effectElement.style.width = '60px';
+                    effectElement.style.height = '60px';
+                    effectElement.style.borderRadius = '50%';
+                    effectElement.style.border = `2px dashed ${effect.color}`;
+                    effectElement.style.opacity = '0.6';
+                    effectElement.style.animation = 'healerEffect 1.5s forwards';
+                } else if (effect.type === 'spawn') {
+                    effectElement.style.width = '40px';
+                    effectElement.style.height = '40px';
+                    effectElement.style.borderRadius = '50%';
+                    effectElement.style.border = `4px solid ${effect.color}`;
+                    effectElement.style.opacity = '0.8';
+                    effectElement.style.animation = 'spawnEffect 0.8s forwards';
+                }
+                
+                // 计算位置
+                const cellSize = gameGrid.clientWidth / gameState.gridSize;
+                const xPos = effect.x * cellSize + cellSize / 2;
+                const yPos = effect.y * cellSize + cellSize / 2;
+                
+                effectElement.style.position = 'absolute';
+                effectElement.style.left = `${xPos}px`;
+                effectElement.style.top = `${yPos}px`;
+                effectElement.style.transform = 'translate(-50%, -50%)';
+                effectElement.style.zIndex = '30';
+                
+                // 添加动画
+                effectElement.style.animation = 'pulse 0.5s infinite';
+                
+                gameGrid.appendChild(effectElement);
+            });
+        }
+        
+        // 新增：特殊效果函数
+        function createHitEffect(x, y, color) {
+            createEffect(x, y, 'hit', 500, color);
+        }
+        
+        // 创建生成特效
+        function createSpawnEffect(x, y, color) {
+            createEffect(x, y, 'spawn', 800, color || '#ff9800');
+        }
+        
+        function createSplashEffect(x, y, radius, damage) {
+            // 显示特效
+            createEffect(x, y, 'splash', 800);
+            
+            // 计算范围内的敌人
+            gameState.enemies.forEach(enemy => {
+                const distance = Math.sqrt(
+                    Math.pow(enemy.x - x, 2) + 
+                    Math.pow(enemy.y - y, 2)
+                );
+                
+                if (distance <= radius) {
+                    // 造成范围伤害
+                    enemy.health -= damage;
+                    
+                    // 检查敌人是否死亡
+                    if (enemy.health <= 0) {
+                        // 增加资源
+                        gameState.resources += enemy.reward;
+                        
+                        // 显示资源获取特效
+                        showResourceGain(enemy.x, enemy.y, enemy.reward);
+                        
+                        // 移除敌人
+                        const enemyIndex = gameState.enemies.findIndex(e => e.id === enemy.id);
+                        if (enemyIndex !== -1) {
+                            gameState.enemies.splice(enemyIndex, 1);
+                        }
+                        
+                        // 播放死亡音效
+                        playSound('death');
+                        updateGameStatus();
+                    }
+                }
+            });
+        }
+        
+        function addDotEffect(enemy, damage, duration, interval) {
+            // 如果已经有持续伤害效果，则重置
+            if (enemy.dot) {
+                enemy.dot.damage = damage;
+                enemy.dot.duration = duration;
+                enemy.dot.interval = interval;
+                enemy.dot.startTime = Date.now();
+                enemy.dot.nextDamageTime = Date.now() + interval;
+                enemy.dot.damageCount = 0;
+                enemy.dot.maxCount = Math.floor(duration / interval);
+            } else {
+                // 添加新的持续伤害效果
+                enemy.dot = {
+                    damage: damage,
+                    duration: duration,
+                    interval: interval,
+                    startTime: Date.now(),
+                    nextDamageTime: Date.now() + interval,
+                    damageCount: 0,
+                    maxCount: Math.floor(duration / interval)
+                };
+            }
+        }
+        
+        function createDotEffectVisual(x, y) {
+            // 创建一个小的特效来显示持续伤害
+            const effectElement = document.createElement('div');
+            effectElement.classList.add('game-effect');
+            
+            effectElement.style.width = '10px';
+            effectElement.style.height = '10px';
+            effectElement.style.backgroundColor = '#9b59b6';
+            effectElement.style.borderRadius = '50%';
+            
+            // 计算位置
+            const cellSize = gameGrid.clientWidth / gameState.gridSize;
+            const xPos = x * cellSize + cellSize / 2;
+            const yPos = y * cellSize + cellSize / 2;
+            
+            effectElement.style.position = 'absolute';
+            effectElement.style.left = `${xPos}px`;
+            effectElement.style.top = `${yPos - 20}px`; // 显示在敌人上方
+            effectElement.style.transform = 'translate(-50%, -50%)';
+            effectElement.style.zIndex = '30';
+            effectElement.style.animation = 'pulse 0.5s 2';
+            
+            gameGrid.appendChild(effectElement);
+            
+            // 2秒后移除
+            setTimeout(() => {
+                if (effectElement.parentNode) {
+                    effectElement.parentNode.removeChild(effectElement);
+                }
+            }, 1000);
+        }
+        
+        // 新增：UI反馈函数
+        function showResourceGain(x, y, amount) {
+            const resourceElement = document.createElement('div');
+            resourceElement.classList.add('resource-gain');
+            
+            resourceElement.textContent = `+${amount}`;
+            resourceElement.style.color = '#4caf50';
+            resourceElement.style.fontSize = '16px';
+            resourceElement.style.fontWeight = 'bold';
+            resourceElement.style.textShadow = '1px 1px 2px rgba(0,0,0,0.3)';
+            
+            // 计算位置
+            const cellSize = gameGrid.clientWidth / gameState.gridSize;
+            const xPos = x * cellSize + cellSize / 2;
+            const yPos = y * cellSize + cellSize / 2;
+            
+            resourceElement.style.position = 'absolute';
+            resourceElement.style.left = `${xPos}px`;
+            resourceElement.style.top = `${yPos}px`;
+            resourceElement.style.transform = 'translate(-50%, -50%)';
+            resourceElement.style.zIndex = '40';
+            resourceElement.style.pointerEvents = 'none';
+            
+            // 添加动画
+            resourceElement.style.animation = 'floatUp 1s forwards';
+            
+            gameGrid.appendChild(resourceElement);
+            
+            // 动画结束后移除
+            setTimeout(() => {
+                if (resourceElement.parentNode) {
+                    resourceElement.parentNode.removeChild(resourceElement);
+                }
+            }, 1000);
+        }
+        
+        function showWaveCompleteMessage(reward) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('wave-complete-message');
+            
+            messageElement.innerHTML = `
+                <div class="p-4 bg-white rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-green-600 mb-2">波次完成！</h3>
+                    <p class="text-gray-700 mb-3">获得资源奖励: +${reward}</p>
+                </div>
+            `;
+            
+            messageElement.style.position = 'absolute';
+            messageElement.style.top = '50%';
+            messageElement.style.left = '50%';
+            messageElement.style.transform = 'translate(-50%, -50%)';
+            messageElement.style.zIndex = '50';
+            messageElement.style.textAlign = 'center';
+            
+            // 添加到游戏容器
+            const gameContainer = document.querySelector('.game-container');
+            gameContainer.appendChild(messageElement);
+            
+            // 3秒后移除
+            setTimeout(() => {
+                if (messageElement.parentNode) {
+                    messageElement.parentNode.removeChild(messageElement);
+                }
+            }, 3000);
+        }
+        
+        function createGameOverScreen(title, message) {
+            const overlay = document.createElement('div');
+            overlay.classList.add('game-over-overlay');
+            
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+            overlay.style.display = 'flex';
+            overlay.style.alignItems = 'center';
+            overlay.style.justifyContent = 'center';
+            overlay.style.zIndex = '100';
+            overlay.style.padding = '20px';
+            
+            overlay.innerHTML = `
+                <div class="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full">
+                    <h2 class="text-3xl font-bold text-center mb-4">${title}</h2>
+                    <p class="text-lg text-gray-700 text-center mb-6">${message}</p>
+                    <div class="flex justify-center">
+                        <button id="restart-game" class="btn-primary px-6 py-3 rounded-lg text-white font-medium">
+                            重新开始
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            
+            // 添加重新开始按钮事件
+            document.getElementById('restart-game').addEventListener('click', function() {
+                location.reload();
+            });
+        }
+        
+        // 新增：音效系统（简化版）
+        function playSound(type) {
+            // 在实际项目中，这里可以播放真实的音效
+            // 这里我们只是模拟音效播放
+            console.log(`播放音效: ${type}`);
+        }
+        
+        // 新增：CSS动画 - 优化版，减少动画强度，使界面更加稳定和清晰
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes floatUp {
+                0% { transform: translate(-50%, -50%); opacity: 1; }
+                100% { transform: translate(-50%, -70px); opacity: 0; }
+            }
+            
+            @keyframes pulse {
+                0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+                50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.6; }
+                100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translate(-50%, 10px); }
+                to { opacity: 1; transform: translate(-50%, 0); }
+            }
+            
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translate(-50%, 0); }
+                to { opacity: 0; transform: translate(-50%, 10px); }
+            }
+            
+            .pulse-animation {
+                animation: pulse 1.5s infinite;
+            }
+            
+            .resource-gain {
+                animation: floatUp 1.2s forwards ease-out;
+            }
+            
+            .fade-in {
+                animation: fadeIn 0.4s ease-out forwards;
+            }
+            
+            .fade-out {
+                animation: fadeOut 0.4s ease-in forwards;
+            }
+            
+            .tower-item.selected {
+                background-color: rgba(99, 102, 241, 0.1) !important;
+                border: 2px solid rgb(99, 102, 241) !important;
+            }
+            
+            .notification {
+                min-width: 300px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 添加全局错误处理
+        window.addEventListener('error', function(event) {
+            console.error("全局错误:", event.error);
+            console.error("错误发生在:", event.filename, "行号:", event.lineno);
+            showNotification(`游戏发生错误，请刷新页面重试。错误: ${event.error?.message || '未知错误'}`, 'error');
+        });
+    </script>
+</body>
+</html>

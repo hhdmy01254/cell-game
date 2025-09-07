@@ -1,0 +1,418 @@
+/* 抗衰老细胞游戏样式 */
+
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', Arial, sans-serif;
+    background: linear-gradient(135deg, #0f4c5c 0%, #1e6091 100%);
+    color: #f0f0f0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* 游戏容器 */
+.game-container {
+    max-width: 1200px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+}
+
+/* 主游戏区域 */
+.main-game {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 侧边栏 */
+.sidebar {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 标题样式 */
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #4cc9f0;
+    font-size: 2.5rem;
+    text-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+}
+
+h2 {
+    color: #4cc9f0;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+h3 {
+    color: #4cc9f0;
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+/* 细胞环境 */
+.cell-environment {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    background: radial-gradient(circle, #1e3a8a 0%, #0f172a 100%);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 2px solid #4cc9f0;
+    margin-bottom: 20px;
+}
+
+/* 细胞膜 */
+.cell-membrane {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 80%;
+    height: 80%;
+    transform: translate(-50%, -50%);
+    border: 4px solid #4cc9f0;
+    border-radius: 50%;
+    background: rgba(30, 58, 138, 0.4);
+    box-shadow: 0 0 30px rgba(76, 201, 240, 0.3);
+    transition: all 0.5s ease;
+}
+
+/* 细胞核 */
+.nucleus {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30%;
+    height: 30%;
+    transform: translate(-50%, -50%);
+    border: 2px solid #f72585;
+    border-radius: 50%;
+    background: radial-gradient(circle, #7209b7 0%, #560bad 100%);
+    box-shadow: 0 0 20px rgba(247, 37, 133, 0.3);
+}
+
+/* 细胞器样式 */
+.organelle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float 8s infinite ease-in-out;
+    transition: all 0.3s ease;
+}
+
+/* 线粒体 */
+.organelle.mitochondria {
+    background: linear-gradient(135deg, #ff5252 0%, #f44336 100%);
+    box-shadow: 0 0 15px rgba(244, 67, 54, 0.5);
+}
+
+/* 核糖体 */
+.organelle.ribosomes {
+    background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+    box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+}
+
+/* 溶酶体 */
+.organelle.lysosomes {
+    background: linear-gradient(135deg, #ffeb3b 0%, #fdd835 100%);
+    box-shadow: 0 0 15px rgba(255, 235, 59, 0.5);
+}
+
+/* 高尔基体 */
+.organelle.golgi {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    box-shadow: 0 0 15px rgba(33, 150, 243, 0.5);
+}
+
+/* 内质网 */
+.organelle.endoplasmicReticulum {
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+    box-shadow: 0 0 15px rgba(156, 39, 176, 0.5);
+}
+
+/* DNA结构 */
+.dna {
+    position: absolute;
+    background: linear-gradient(90deg, #4caf50 50%, #8bc34a 50%);
+    background-size: 20px 100%;
+    box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+}
+
+/* 悬浮动画 */
+@keyframes float {
+    0% {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(10px, 10px);
+    }
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+/* 状态面板 */
+.status-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.status-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.status-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.status-bar-container {
+    width: 100%;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.status-bar {
+    height: 100%;
+    transition: width 0.5s ease, background 0.3s ease;
+    border-radius: 10px;
+}
+
+/* 年龄显示 */
+.age-display {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.age-number {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #4cc9f0;
+    text-shadow: 0 0 15px rgba(76, 201, 240, 0.5);
+}
+
+.age-stage {
+    font-size: 1.5rem;
+    margin-top: 10px;
+    font-weight: bold;
+    transition: color 0.5s ease;
+}
+
+/* 按钮样式 */
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.action-buttons button {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(76, 201, 240, 0.3);
+}
+
+.action-buttons button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 201, 240, 0.5);
+}
+
+.action-buttons button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(76, 201, 240, 0.3);
+}
+
+.action-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 游戏控制按钮 */
+.game-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.game-controls button {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #7209b7 0%, #560bad 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(114, 9, 183, 0.3);
+}
+
+.game-controls button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(114, 9, 183, 0.5);
+}
+
+/* 生活方式面板 */
+.lifestyle-panel,
+.supplements-panel,
+.achievements-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lifestyle-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lifestyle-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+/* 列表样式 */
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+li {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+li:last-child {
+    border-bottom: none;
+}
+
+/* 新成就动画 */
+.new-achievement {
+    animation: achievement-glow 2s ease-in-out;
+    color: #ffd700;
+    font-weight: bold;
+}
+
+@keyframes achievement-glow {
+    0%, 100% {
+        text-shadow: 0 0 5px #ffd700;
+    }
+    50% {
+        text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700;
+    }
+}
+
+/* 消息框 */
+.message-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px 40px;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    z-index: 1000;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(5px);
+}
+
+/* 响应式设计 */
+@media (max-width: 900px) {
+    .game-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        order: 2;
+    }
+    
+    .main-game {
+        order: 1;
+    }
+    
+    .cell-environment {
+        height: 400px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    .age-number {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    
+    .cell-environment {
+        height: 300px;
+    }
+    
+    .status-panel {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+    
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    .age-number {
+        font-size: 2rem;
+    }
+}

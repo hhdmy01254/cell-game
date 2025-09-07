@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞探险记 | 生物科学教育游戏</title>
+    <link rel="stylesheet" href="cell_education_style.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 游戏启动界面 -->
+        <div id="start-screen" class="screen">
+            <div class="game-title">细胞探险记</div>
+            <div class="subtitle">CELL EXPLORER</div>
+            <div class="game-description">
+                <p>欢迎来到微观世界！</p>
+                <p>在这个游戏中，你将探索细胞的奥秘，了解各种细胞器的功能</p>
+                <p>通过互动和挑战，成为一名细胞学专家！</p>
+            </div>
+            <div class="difficulty-selection">
+                <button class="difficulty-btn active" data-difficulty="easy">初学者</button>
+                <button class="difficulty-btn" data-difficulty="medium">进阶者</button>
+                <button class="difficulty-btn" data-difficulty="hard">专家</button>
+            </div>
+            <button id="start-button" class="start-button">开始探险</button>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="game-screen" class="screen hidden">
+            <!-- 顶部导航 -->
+            <div class="game-header">
+                <div class="game-info">
+                    <div class="info-item">
+                        <span class="info-label">探险进度</span>
+                        <div class="progress-bar">
+                            <div id="progress-level" class="progress-level"></div>
+                        </div>
+                        <span id="progress-value" class="info-value">0%</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">知识积分</span>
+                        <span id="score" class="info-value">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">发现的细胞器</span>
+                        <span id="organelles-found" class="info-value">0/10</span>
+                    </div>
+                </div>
+                <div class="game-controls">
+                    <button id="hint-button" class="control-btn">
+                        <span class="control-icon">💡</span>
+                        <span class="control-text">提示</span>
+                    </button>
+                    <button id="pause-button" class="control-btn">
+                        <span class="control-icon">⏸</span>
+                        <span class="control-text">暂停</span>
+                    </button>
+                    <button id="help-button" class="control-btn">
+                        <span class="control-icon">❓</span>
+                        <span class="control-text">帮助</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主要游戏区域 -->
+            <div class="main-game-area">
+                <!-- 细胞模型 -->
+                <div class="cell-model-container">
+                    <div class="cell-background"></div>
+                    <div id="cell-model" class="cell-model">
+                        <!-- 细胞膜 -->
+                        <div id="cell-membrane" class="cell-organelle membrane interactive" data-organelle="membrane">
+                            <div class="organelle-label">细胞膜</div>
+                        </div>
+                        
+                        <!-- 细胞质 -->
+                        <div id="cytoplasm" class="cell-organelle cytoplasm" data-organelle="cytoplasm">
+                            <div class="organelle-label">细胞质</div>
+                        </div>
+                        
+                        <!-- 细胞核 -->
+                        <div id="nucleus" class="cell-organelle nucleus interactive" data-organelle="nucleus">
+                            <div class="organelle-label">细胞核</div>
+                            <!-- 核仁 -->
+                            <div id="nucleolus" class="sub-organelle nucleolus interactive" data-organelle="nucleolus">
+                                <div class="organelle-label">核仁</div>
+                            </div>
+                            <!-- 染色体(DNA) -->
+                            <div id="chromosomes" class="sub-organelle chromosomes interactive" data-organelle="chromosomes">
+                                <div class="organelle-label">染色体</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 线粒体 -->
+                        <div id="mitochondria" class="cell-organelle mitochondria interactive" data-organelle="mitochondria">
+                            <div class="organelle-label">线粒体</div>
+                        </div>
+                        
+                        <!-- 核糖体 -->
+                        <div id="ribosomes" class="cell-organelle ribosomes interactive" data-organelle="ribosomes">
+                            <div class="organelle-label">核糖体</div>
+                        </div>
+                        
+                        <!-- 内质网 -->
+                        <div id="er" class="cell-organelle er interactive" data-organelle="er">
+                            <div class="organelle-label">内质网</div>
+                        </div>
+                        
+                        <!-- 高尔基体 -->
+                        <div id="golgi" class="cell-organelle golgi interactive" data-organelle="golgi">
+                            <div class="organelle-label">高尔基体</div>
+                        </div>
+                        
+                        <!-- 中心体 -->
+                        <div id="centrosome" class="cell-organelle centrosome interactive" data-organelle="centrosome">
+                            <div class="organelle-label">中心体</div>
+                        </div>
+                        
+                        <!-- 溶酶体 -->
+                        <div id="lysosomes" class="cell-organelle lysosomes interactive" data-organelle="lysosomes">
+                            <div class="organelle-label">溶酶体</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 互动指示器 -->
+                    <div class="interaction-indicators"></div>
+                </div>
+                
+                <!-- 学习内容区域 -->
+                <div class="learning-area">
+                    <!-- 细胞器信息面板 -->
+                    <div id="organelle-info" class="info-panel">
+                        <h2 id="organelle-name" class="panel-title">欢迎来到细胞世界</h2>
+                        <div id="organelle-description" class="panel-content">
+                            <p>点击左侧细胞模型中的各个结构，了解它们的功能和重要性。</p>
+                            <p>完成挑战任务，收集知识积分，成为细胞学专家！</p>
+                        </div>
+                        <div id="organelle-image" class="panel-image">
+                            <img src="" alt="细胞器图片">
+                        </div>
+                        <div id="organelle-functions" class="panel-functions">
+                            <!-- 细胞器功能列表 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 挑战任务面板 -->
+                    <div id="challenge-panel" class="challenge-panel">
+                        <h3 class="challenge-title">当前任务</h3>
+                        <div id="current-challenge" class="current-challenge">
+                            <p>探索细胞，点击至少3个细胞器来了解它们</p>
+                        </div>
+                        <div id="challenge-progress" class="challenge-progress">
+                            <div class="progress-bar small">
+                                <div id="challenge-progress-bar" class="progress-level"></div>
+                            </div>
+                            <span id="challenge-progress-text" class="progress-text">0/3</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 知识问答区域 -->
+                    <div id="quiz-area" class="quiz-area hidden">
+                        <h3 class="quiz-title">知识挑战</h3>
+                        <div id="quiz-question" class="quiz-question">
+                            <!-- 问题将在这里动态生成 -->
+                        </div>
+                        <div id="quiz-options" class="quiz-options">
+                            <!-- 选项将在这里动态生成 -->
+                        </div>
+                        <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航 -->
+            <div class="game-footer">
+                <div class="navigation-controls">
+                    <button id="prev-section" class="nav-btn" disabled>
+                        <span class="nav-icon">◀</span>
+                        <span class="nav-text">上一节</span>
+                    </button>
+                    <div class="section-indicator">
+                        <span id="current-section">1</span> / <span id="total-sections">5</span>
+                    </div>
+                    <button id="next-section" class="nav-btn">
+                        <span class="nav-text">下一节</span>
+                        <span class="nav-icon">▶</span>
+                    </button>
+                </div>
+                <div class="section-title">
+                    <span id="section-name">细胞结构基础</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 暂停界面 -->
+        <div id="pause-screen" class="screen hidden">
+            <div class="pause-menu">
+                <h2 class="menu-title">探险暂停</h2>
+                <button id="resume-button" class="menu-btn">继续探险</button>
+                <button id="restart-button" class="menu-btn">重新开始</button>
+                <button id="change-difficulty-button" class="menu-btn">调整难度</button>
+                <button id="quit-button" class="menu-btn">退出游戏</button>
+            </div>
+        </div>
+
+        <!-- 帮助界面 -->
+        <div id="help-screen" class="screen hidden">
+            <div class="help-menu">
+                <h2 class="menu-title">游戏帮助</h2>
+                <div class="help-content">
+                    <div class="help-section">
+                        <h3>如何玩</h3>
+                        <p>1. 点击细胞模型中的各个细胞器来学习它们的知识</p>
+                        <p>2. 完成每个章节的挑战任务</p>
+                        <p>3. 回答知识问题来测试你的学习成果</p>
+                        <p>4. 收集知识积分，解锁新的章节</p>
+                    </div>
+                    <div class="help-section">
+                        <h3>控制方式</h3>
+                        <p>• 鼠标点击：选择细胞器、回答问题</p>
+                        <p>• 提示按钮：获取任务提示</p>
+                        <p>• 导航按钮：切换学习章节</p>
+                    </div>
+                </div>
+                <button id="close-help-button" class="menu-btn">关闭</button>
+            </div>
+        </div>
+
+        <!-- 章节完成界面 -->
+        <div id="chapter-complete-screen" class="screen hidden">
+            <div class="complete-menu">
+                <h2 class="menu-title">章节完成！</h2>
+                <div class="chapter-stats">
+                    <p>知识积分获得: <span id="chapter-score">0</span></p>
+                    <p>发现细胞器: <span id="chapter-organelles">0</span></p>
+                    <p>答题正确率: <span id="chapter-accuracy">0</span>%</p>
+                </div>
+                <div class="next-chapter-info">
+                    <p>准备好进入下一个章节了吗？</p>
+                </div>
+                <button id="next-chapter-button" class="menu-btn">下一个章节</button>
+            </div>
+        </div>
+
+        <!-- 游戏完成界面 -->
+        <div id="game-complete-screen" class="screen hidden">
+            <div class="complete-menu">
+                <h2 class="menu-title">恭喜你完成了所有探险！</h2>
+                <div class="final-stats">
+                    <p>总知识积分: <span id="final-score">0</span></p>
+                    <p>发现细胞器总数: <span id="final-organelles">0</span></p>
+                    <p>总答题正确率: <span id="final-accuracy">0</span>%</p>
+                    <p>完成时间: <span id="completion-time">0</span>分钟</p>
+                </div>
+                <div class="achievement-badges">
+                    <!-- 成就徽章将在这里显示 -->
+                </div>
+                <button id="play-again-button" class="menu-btn">再玩一次</button>
+                <button id="back-to-main-button" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏脚本 -->
+    <script src="cell_education_game.js"></script>
+</body>
+</html>

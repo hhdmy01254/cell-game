@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞抗衰老模拟器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f4c5c 0%, #1e6091 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        
+        .main-game {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4cc9f0;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+        }
+        
+        h2 {
+            color: #4cc9f0;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        h3 {
+            color: #4cc9f0;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .cell-environment {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: radial-gradient(circle, #1e3a8a 0%, #0f172a 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #4cc9f0;
+        }
+        
+        .cell-membrane {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80%;
+            height: 80%;
+            transform: translate(-50%, -50%);
+            border: 4px solid #4cc9f0;
+            border-radius: 50%;
+            background: rgba(30, 58, 138, 0.4);
+            box-shadow: 0 0 30px rgba(76, 201, 240, 0.3);
+        }
+        
+        .nucleus {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30%;
+            height: 30%;
+            transform: translate(-50%, -50%);
+            border: 3px solid #f72585;
+            border-radius: 50%;
+            background: rgba(247, 37, 133, 0.2);
+            box-shadow: 0 0 20px rgba(247, 37, 133, 0.3);
+        }
+        
+        .organelle {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .organelle:hover {
+            transform: scale(1.1);
+        }
+        
+        .mitochondria {
+            background: linear-gradient(135deg, #70e000 0%, #06d6a0 100%);
+            width: 15%;
+            height: 15%;
+        }
+        
+        .ribosome {
+            background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+            width: 8%;
+            height: 8%;
+        }
+        
+        .lysosome {
+            background: linear-gradient(135deg, #ef476f 0%, #f72585 100%);
+            width: 10%;
+            height: 10%;
+        }
+        
+        .golgi {
+            background: linear-gradient(135deg, #c77dff 0%, #7209b7 100%);
+            width: 12%;
+            height: 12%;
+        }
+        
+        .stress-factor {
+            position: absolute;
+            background: linear-gradient(135deg, #ff9e00 0%, #d62828 100%);
+            border-radius: 50%;
+            width: 6%;
+            height: 6%;
+            animation: float 3s infinite ease-in-out;
+        }
+        
+        .antioxidant {
+            position: absolute;
+            background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%);
+            border-radius: 50%;
+            width: 6%;
+            height: 6%;
+            animation: float 4s infinite ease-in-out reverse;
+        }
+        
+        .dna-damage {
+            position: absolute;
+            background: linear-gradient(135deg, #d00000 0%, #6a040f 100%);
+            border-radius: 3px;
+            width: 1px;
+            height: 15px;
+            transform-origin: center;
+        }
+        
+        .cell-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #4cc9f0;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .knowledge-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .knowledge-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .knowledge-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .aging-progress .progress-fill {
+            background: linear-gradient(90deg, #70e000 0%, #ffd166 50%, #ef476f 100%);
+        }
+        
+        .energy-progress .progress-fill {
+            background: linear-gradient(90deg, #06d6a0 0%, #118ab2 100%);
+        }
+        
+        .health-progress .progress-fill {
+            background: linear-gradient(90deg, #ef476f 0%, #f72585 100%);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: rgba(30, 58, 138, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid #4cc9f0;
+            text-align: center;
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #4cc9f0;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 1024px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .cell-environment {
+                height: 500px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .cell-environment {
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-item {
+                padding: 10px;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+        <link rel="stylesheet" href="anti_aging_cell_game_style.css">
+    </head>
+    <body>
+        <div class="game-container">
+            <div class="main-game">
+                <h1>细胞抗衰老模拟器</h1>
+                
+                <!-- 年龄显示 -->
+                <div class="age-display">
+                    <div class="age-number" id="age-display">0.0</div>
+                    <div class="age-stage">婴儿期</div>
+                </div>
+                
+                <!-- 细胞环境 -->
+                <div class="cell-environment">
+                    <div class="cell-membrane"></div>
+                    <div class="nucleus"></div>
+                    <!-- 细胞器将由JS动态创建 -->
+                </div>
+                
+                <!-- 状态面板 -->
+                <div class="status-panel">
+                    <div class="status-item">
+                        <div class="status-label">
+                            <span>健康值</span>
+                            <span id="health-value">100</span>
+                        </div>
+                        <div class="status-bar-container">
+                            <div class="status-bar" id="health-bar" style="width: 100%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">
+                            <span>活力值</span>
+                            <span id="vitality-value">100</span>
+                        </div>
+                        <div class="status-bar-container">
+                            <div class="status-bar" id="vitality-bar" style="width: 100%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">
+                            <span>细胞损伤</span>
+                            <span id="damage-value">0</span>
+                        </div>
+                        <div class="status-bar-container">
+                            <div class="status-bar" id="damage-bar" style="width: 0%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">
+                            <span>抗氧化剂</span>
+                            <span id="antioxidant-value">50</span>
+                        </div>
+                        <div class="status-bar-container">
+                            <div class="status-bar" id="antioxidant-bar" style="width: 50%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">
+                            <span>能量值</span>
+                            <span id="energy-value">100</span>
+                        </div>
+                        <div class="status-bar-container">
+                            <div class="status-bar" id="energy-bar" style="width: 100%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">
+                            <span>心理健康</span>
+                            <span id="mental-value">100</span>
+                        </div>
+                        <div class="status-bar-container">
+                            <div class="status-bar" id="mental-bar" style="width: 100%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 行动按钮组 -->
+                <h2>抗衰老措施</h2>
+                <div class="action-buttons">
+                    <button id="btn-antioxidant">补充抗氧化剂</button>
+                    <button id="btn-dna-repair">DNA修复</button>
+                    <button id="btn-energy-boost">能量补充</button>
+                    <button id="btn-scv">激活SCV技术</button>
+                </div>
+                
+                <h2>生活方式选择</h2>
+                <div class="action-buttons">
+                    <button id="btn-healthy-diet">健康饮食</button>
+                    <button id="btn-exercise">规律运动</button>
+                    <button id="btn-sleep">充足睡眠</button>
+                    <button id="btn-relax">放松减压</button>
+                </div>
+                
+                <!-- 游戏控制 -->
+                <div class="game-controls">
+                    <button id="btn-pause">暂停</button>
+                    <button id="btn-speed">速度: 1x</button>
+                    <button id="btn-reset">重新开始</button>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <!-- 生活方式指标 -->
+                <div class="lifestyle-panel">
+                    <h3>生活方式指标</h3>
+                    <div class="lifestyle-item">
+                        <span>饮食质量</span>
+                        <span id="diet-value">80</span>
+                    </div>
+                    <div class="lifestyle-item">
+                        <span>运动水平</span>
+                        <span id="exercise-value">70</span>
+                    </div>
+                    <div class="lifestyle-item">
+                        <span>睡眠质量</span>
+                        <span id="sleep-value">75</span>
+                    </div>
+                    <div class="lifestyle-item">
+                        <span>压力水平</span>
+                        <span id="stress-value">30</span>
+                    </div>
+                </div>
+                
+                <!-- 补充剂 -->
+                <div class="supplements-panel">
+                    <h3>已激活补充剂</h3>
+                    <ul id="supplements-list">
+                        <li>暂无补充剂</li>
+                    </ul>
+                </div>
+                
+                <!-- 成就 -->
+                <div class="achievements-panel">
+                    <h3>成就</h3>
+                    <ul id="achievements-list">
+                        <!-- 成就将由JS动态添加 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 消息框 -->
+        <div class="message-box" id="message-box"></div>
+        
+        <script src="anti_aging_cell_game.js"></script>
+    </body>
+</html>

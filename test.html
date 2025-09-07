@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞生命RPG - 测试版本</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0a0a0f;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        canvas {
+            border: 2px solid #e94560;
+            background-color: #0f3460;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #d63031;
+        }
+        .instructions {
+            background-color: #1a1a2e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        h2 {
+            color: #e94560;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>细胞生命RPG - 测试版本</h1>
+        
+        <div class="controls">
+            <button id="startBtn">开始游戏</button>
+            <button id="pauseBtn" disabled>暂停游戏</button>
+            <button id="restartBtn">重新开始</button>
+        </div>
+        
+        <div class="stats">
+            <p>生命值: <span id="health">100</span></p>
+            <p>能量: <span id="energy">100</span></p>
+            <p>资源: <span id="resources">0</span></p>
+            <p>等级: <span id="level">1</span></p>
+        </div>
+        
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="instructions">
+            <h2>操作说明:</h2>
+            <p>• 使用WASD或方向键移动细胞</p>
+            <p>• 或使用鼠标指向任意位置移动</p>
+            <p>• 收集绿色食物增加资源和经验</p>
+            <p>• 避开红色病毒和灰色毒素</p>
+            <p>• 点击"开始游戏"按钮启动游戏</p>
+        </div>
+    </div>
+
+    <script>
+        // 简化版游戏代码，确保基本功能正常工作
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 游戏状态
+            let isRunning = false;
+            let isPaused = false;
+            let lastTime = 0;
+            
+            // 玩家状态
+            const player = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                size: 30,
+                color: '#e94560',
+                speed: 5,
+                directionX: 0,
+                directionY: 0,
+                health: 100,
+                energy: 100,
+                resources: 0,
+                level: 1,
+                experience: 0
+            };
+            
+            // 游戏实体
+            const foods = [];
+            const viruses = [];
+            const toxins = [];
+            
+            // DOM元素
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const healthDisplay = document.getElementById('health');
+            const energyDisplay = document.getElementById('energy');
+            const resourcesDisplay = document.getElementById('resources');
+            const levelDisplay = document.getElementById('level');
+            
+            // 初始化事件监听器
+            function initEventListeners() {
+                // 按钮控制
+                startBtn.addEventListener('click', startGame);
+                pauseBtn.addEventListener('click', togglePause);
+                restartBtn.addEventListener('click', restartGame);
+                
+                // 键盘控制
+                document.addEventListener('keydown', handleKeyDown);
+                document.addEventListener('keyup', handleKeyUp);
+                
+                // 鼠标控制
+                canvas.addEventListener('mousemove', handleMouseMove);
+            }
+            
+            // 开始游戏
+            function startGame() {
+                if (isRunning) return;
+                
+                isRunning = true;
+                isPaused = false;
+                lastTime = performance.now();
+                
+                // 生成一些初始食物
+                for (let i = 0; i < 10; i++) {
+                    spawnFood();
+                }
+                
+                // 开始游戏循环
+                gameLoop();
+                
+                // 更新按钮状态
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+            }
+            
+            // 暂停/继续游戏
+            function togglePause() {
+                if (!isRunning) return;
+                
+                isPaused = !isPaused;
+                
+                if (!isPaused) {
+                    lastTime = performance.now();
+                    gameLoop();
+                }
+            }
+            
+            // 重新开始游戏
+            function restartGame() {
+                // 重置游戏状态
+                isRunning = false;
+                isPaused = false;
+                
+                // 重置玩家状态
+                player.x = canvas.width / 2;
+                player.y = canvas.height / 2;
+                player.directionX = 0;
+                player.directionY = 0;
+                player.health = 100;
+                player.energy = 100;
+                player.resources = 0;
+                player.level = 1;
+                player.experience = 0;
+                
+                // 清空实体
+                foods.length = 0;
+                viruses.length = 0;
+                toxins.length = 0;
+                
+                // 更新显示
+                updateDisplay();
+                
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 更新按钮状态
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+            
+            // 游戏主循环
+            function gameLoop(timestamp) {
+                if (!isRunning || isPaused) return;
+                
+                // 计算时间差
+                const deltaTime = timestamp - lastTime;
+                lastTime = timestamp;
+                
+                // 更新游戏状态
+                update(deltaTime);
+                
+                // 渲染游戏
+                render();
+                
+                // 继续游戏循环
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // 更新游戏状态
+            function update(deltaTime) {
+                // 更新玩家位置
+                player.x += player.directionX * player.speed;
+                player.y += player.directionY * player.speed;
+                
+                // 边界检查
+                if (player.x < player.size) player.x = player.size;
+                if (player.x > canvas.width - player.size) player.x = canvas.width - player.size;
+                if (player.y < player.size) player.y = player.size;
+                if (player.y > canvas.height - player.size) player.y = canvas.height - player.size;
+                
+                // 生成食物和其他实体
+                if (Math.random() < 0.005) {
+                    spawnFood();
+                }
+                if (Math.random() < 0.001) {
+                    spawnVirus();
+                }
+                if (Math.random() < 0.001) {
+                    spawnToxin();
+                }
+                
+                // 更新病毒移动
+                viruses.forEach(virus => {
+                    // 病毒向玩家移动
+                    const dx = player.x - virus.x;
+                    const dy = player.y - virus.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 0) {
+                        virus.x += (dx / distance) * virus.speed;
+                        virus.y += (dy / distance) * virus.speed;
+                    }
+                });
+                
+                // 检查碰撞
+                checkCollisions();
+                
+                // 恢复能量
+                player.energy = Math.min(player.energy + 0.02 * deltaTime / 16, 100);
+                
+                // 更新显示
+                updateDisplay();
+            }
+            
+            // 渲染游戏
+            function render() {
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 绘制背景
+                drawBackground();
+                
+                // 绘制食物
+                foods.forEach(food => {
+                    ctx.beginPath();
+                    ctx.arc(food.x, food.y, food.size, 0, Math.PI * 2);
+                    ctx.fillStyle = food.color;
+                    ctx.fill();
+                });
+                
+                // 绘制病毒
+                viruses.forEach(virus => {
+                    ctx.beginPath();
+                    ctx.arc(virus.x, virus.y, virus.size, 0, Math.PI * 2);
+                    ctx.fillStyle = virus.color;
+                    ctx.fill();
+                });
+                
+                // 绘制毒素
+                toxins.forEach(toxin => {
+                    ctx.beginPath();
+                    ctx.arc(toxin.x, toxin.y, toxin.size, 0, Math.PI * 2);
+                    ctx.fillStyle = toxin.color;
+                    ctx.fill();
+                });
+                
+                // 绘制玩家
+                drawPlayer();
+                
+                // 绘制暂停信息
+                if (isPaused) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '30px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('游戏暂停', canvas.width / 2, canvas.height / 2);
+                }
+            }
+            
+            // 绘制背景
+            function drawBackground() {
+                // 绘制渐变背景
+                const gradient = ctx.createRadialGradient(
+                    canvas.width / 2,
+                    canvas.height / 2,
+                    0,
+                    canvas.width / 2,
+                    canvas.height / 2,
+                    canvas.width
+                );
+                gradient.addColorStop(0, '#0f3460');
+                gradient.addColorStop(1, '#16213e');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // 绘制玩家
+            function drawPlayer() {
+                // 绘制玩家主体
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+                ctx.fillStyle = player.color;
+                ctx.fill();
+                
+                // 绘制玩家边框
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // 绘制健康条
+                const barWidth = player.size * 2;
+                const barHeight = 5;
+                const barX = player.x - player.size;
+                const barY = player.y - player.size - 20;
+                
+                // 绘制背景
+                ctx.fillStyle = '#34495e';
+                ctx.fillRect(barX, barY, barWidth, barHeight);
+                
+                // 绘制健康值
+                const healthPercentage = player.health / 100;
+                ctx.fillStyle = healthPercentage > 0.5 ? '#2ecc71' : healthPercentage > 0.25 ? '#f1c40f' : '#e74c3c';
+                ctx.fillRect(barX, barY, barWidth * healthPercentage, barHeight);
+            }
+            
+            // 生成食物
+            function spawnFood() {
+                const food = {
+                    x: Math.random() * (canvas.width - 20) + 10,
+                    y: Math.random() * (canvas.height - 20) + 10,
+                    size: Math.random() * 5 + 5,
+                    color: '#2ecc71',
+                    value: Math.floor(Math.random() * 5) + 1
+                };
+                
+                foods.push(food);
+            }
+            
+            // 生成病毒
+            function spawnVirus() {
+                const virus = {
+                    x: Math.random() * (canvas.width - 30) + 15,
+                    y: Math.random() * (canvas.height - 30) + 15,
+                    size: Math.random() * 10 + 15,
+                    color: '#e74c3c',
+                    damage: Math.floor(Math.random() * 5) + 5,
+                    speed: Math.random() * 2 + 1
+                };
+                
+                viruses.push(virus);
+            }
+            
+            // 生成毒素
+            function spawnToxin() {
+                const toxin = {
+                    x: Math.random() * (canvas.width - 20) + 10,
+                    y: Math.random() * (canvas.height - 20) + 10,
+                    size: Math.random() * 8 + 8,
+                    color: '#95a5a6',
+                    damage: Math.floor(Math.random() * 3) + 2,
+                    duration: 5000,
+                    spawnTime: Date.now()
+                };
+                
+                toxins.push(toxin);
+            }
+            
+            // 检查碰撞
+            function checkCollisions() {
+                // 检查食物碰撞
+                for (let i = foods.length - 1; i >= 0; i--) {
+                    const food = foods[i];
+                    const dx = food.x - player.x;
+                    const dy = food.y - player.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance <= player.size + food.size) {
+                        // 收集食物
+                        player.resources += food.value;
+                        player.experience += food.value;
+                        foods.splice(i, 1);
+                    }
+                }
+                
+                // 检查病毒碰撞
+                for (let i = viruses.length - 1; i >= 0; i--) {
+                    const virus = viruses[i];
+                    const dx = virus.x - player.x;
+                    const dy = virus.y - player.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance <= player.size + virus.size) {
+                        // 受到伤害
+                        player.health = Math.max(player.health - virus.damage, 0);
+                        viruses.splice(i, 1);
+                    }
+                }
+                
+                // 检查毒素碰撞
+                for (let i = toxins.length - 1; i >= 0; i--) {
+                    const toxin = toxins[i];
+                    // 检查毒素是否过期
+                    if (Date.now() - toxin.spawnTime > toxin.duration) {
+                        toxins.splice(i, 1);
+                        continue;
+                    }
+                    
+                    // 检查是否接触毒素
+                    const dx = toxin.x - player.x;
+                    const dy = toxin.y - player.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance <= player.size + toxin.size) {
+                        // 受到持续伤害
+                        player.health = Math.max(player.health - toxin.damage * 0.02, 0);
+                    }
+                }
+                
+                // 检查游戏是否结束
+                if (player.health <= 0) {
+                    gameOver();
+                }
+            }
+            
+            // 游戏结束
+            function gameOver() {
+                isRunning = false;
+                
+                // 显示游戏结束界面
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = '40px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('游戏结束', canvas.width / 2, canvas.height / 2 - 50);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '20px Arial';
+                ctx.fillText(`最终等级: ${player.level}`, canvas.width / 2, canvas.height / 2);
+                ctx.fillText(`收集资源: ${player.resources}`, canvas.width / 2, canvas.height / 2 + 30);
+                ctx.fillText('点击重新开始按钮再来一局', canvas.width / 2, canvas.height / 2 + 70);
+                
+                // 更新按钮状态
+                startBtn.disabled = true;
+                pauseBtn.disabled = true;
+            }
+            
+            // 更新显示
+            function updateDisplay() {
+                healthDisplay.textContent = Math.floor(player.health);
+                energyDisplay.textContent = Math.floor(player.energy);
+                resourcesDisplay.textContent = player.resources;
+                levelDisplay.textContent = player.level;
+            }
+            
+            // 键盘按下处理
+            function handleKeyDown(e) {
+                switch (e.key) {
+                    case 'w':
+                    case 'ArrowUp':
+                        player.directionY = -1;
+                        break;
+                    case 's':
+                    case 'ArrowDown':
+                        player.directionY = 1;
+                        break;
+                    case 'a':
+                    case 'ArrowLeft':
+                        player.directionX = -1;
+                        break;
+                    case 'd':
+                    case 'ArrowRight':
+                        player.directionX = 1;
+                        break;
+                    case 'p':
+                        togglePause();
+                        break;
+                }
+            }
+            
+            // 键盘松开处理
+            function handleKeyUp(e) {
+                switch (e.key) {
+                    case 'w':
+                    case 'ArrowUp':
+                        if (player.directionY === -1) {
+                            player.directionY = 0;
+                        }
+                        break;
+                    case 's':
+                    case 'ArrowDown':
+                        if (player.directionY === 1) {
+                            player.directionY = 0;
+                        }
+                        break;
+                    case 'a':
+                    case 'ArrowLeft':
+                        if (player.directionX === -1) {
+                            player.directionX = 0;
+                        }
+                        break;
+                    case 'd':
+                    case 'ArrowRight':
+                        if (player.directionX === 1) {
+                            player.directionX = 0;
+                        }
+                        break;
+                }
+            }
+            
+            // 鼠标移动处理
+            function handleMouseMove(e) {
+                if (!isRunning || isPaused) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+                
+                // 计算方向向量
+                const dx = mouseX - player.x;
+                const dy = mouseY - player.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // 归一化方向向量
+                if (distance > 0) {
+                    player.directionX = dx / distance;
+                    player.directionY = dy / distance;
+                }
+            }
+            
+            // 初始化游戏
+            function init() {
+                initEventListeners();
+                updateDisplay();
+                drawBackground();
+                
+                // 显示欢迎信息
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '24px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('点击"开始游戏"按钮启动细胞生命RPG', canvas.width / 2, canvas.height / 2);
+            }
+            
+            // 启动游戏
+            init();
+        });
+    </script>
+</body>
+</html>

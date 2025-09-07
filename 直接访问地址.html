@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机访问地址</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f0f2f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .address-box {
+            background-color: #e8f5e8;
+            border: 3px solid #4CAF50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 24px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        .step {
+            text-align: left;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .copy-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .copy-btn:hover {
+            background-color: #45a049;
+        }
+        .file-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .file-link:hover {
+            background-color: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 手机访问游戏指南</h1>
+        
+        <div class="step">
+            <h3>步骤 1: 确保手机和电脑在同一WiFi网络</h3>
+        </div>
+        
+        <div class="step">
+            <h3>步骤 2: 打开手机浏览器</h3>
+        </div>
+        
+        <div class="step">
+            <h3>步骤 3: 输入下面的地址</h3>
+            <div class="address-box" id="mobileAddress">http://192.168.0.102:8080/game_collection.html</div>
+            <button class="copy-btn" onclick="copyAddress()">复制地址</button>
+        </div>
+        
+        <p>或者，您可以直接运行电脑上的批处理文件：</p>
+        <a href="直接显示访问地址.bat" class="file-link">运行批处理文件</a>
+    </div>
+    
+    <script>
+        function copyAddress() {
+            var address = document.getElementById('mobileAddress').textContent;
+            navigator.clipboard.writeText(address).then(function() {
+                alert('地址已复制到剪贴板！');
+            }).catch(function() {
+                alert('复制失败，请手动复制地址');
+            });
+        }
+    </script>
+</body>
+</html>

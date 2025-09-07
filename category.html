@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏分类 - 细胞王国</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        info: '#3b82f6',
+                        dark: '#1f2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+            }
+            .hover-scale {
+                @apply transition-all duration-300 hover:scale-105;
+            }
+            .transition-custom {
+                @apply transition-all duration-300;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- 导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="game_collection.html" class="flex items-center space-x-2">
+                        <svg class="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="font-bold text-xl text-primary">细胞王国</span>
+                    </a>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="game_collection.html" class="py-2 font-medium text-dark hover:text-primary transition-custom">游戏合集</a>
+                    <a href="index.html#about" class="py-2 font-medium text-dark hover:text-primary transition-custom">关于我们</a>
+                    <a href="index.html#contact" class="py-2 font-medium text-dark hover:text-primary transition-custom">联系我们</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 页面内容 -->
+    <section id="category-content" class="pt-24 pb-20">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h1 class="text-[clamp(2rem,4vw,3rem)] font-bold text-dark mb-4" id="category-title">游戏分类</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto" id="category-description">
+                    探索我们精心分类的细胞游戏，找到最适合您的游戏体验
+                </p>
+            </div>
+
+            <!-- 返回分类列表按钮 -->
+            <div class="mb-10">
+                <a href="game_collection.html#category-section" class="inline-flex items-center text-primary hover:text-primary/80 transition-custom">
+                    <i class="fa fa-arrow-left mr-2"></i>
+                    返回分类列表
+                </a>
+            </div>
+
+            <!-- 游戏列表 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="game-list">
+                <!-- 游戏卡片将通过JavaScript动态加载 -->
+                <div class="col-span-full text-center py-20">
+                    <i class="fa fa-refresh fa-spin text-4xl text-primary mb-4"></i>
+                    <p class="text-lg text-gray-500">正在加载游戏...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between">
+                <div class="mb-6 md:mb-0">
+                    <h3 class="text-xl font-bold mb-4">细胞王国</h3>
+                    <p class="text-gray-400 max-w-xs">
+                        探索细胞世界，玩出科学智慧。我们致力于通过游戏让学习变得更加有趣！
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-6">游戏分类</h4>
+                    <ul class="space-y-3">
+                        <li><a href="category.html?type=anti-aging" class="text-gray-400 hover:text-primary transition-custom">抗衰老主题</a></li>
+                        <li><a href="category.html?type=matching" class="text-gray-400 hover:text-primary transition-custom">连连看类</a></li>
+                        <li><a href="category.html?type=strategy" class="text-gray-400 hover:text-primary transition-custom">策略类</a></li>
+                        <li><a href="category.html?type=chinese-medicine" class="text-gray-400 hover:text-primary transition-custom">中医养生</a></li>
+                        <li><a href="category.html?type=science" class="text-gray-400 hover:text-primary transition-custom">科学知识</a></li>
+                        <li><a href="category.html?type=education" class="text-gray-400 hover:text-primary transition-custom">教育类</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                    &copy; 2023 细胞王国 版权所有 | 京ICP备12345678号
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-8 right-8 w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center shadow-lg shadow-primary/20 opacity-0 invisible transition-all duration-300 hover:bg-primary/90">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 游戏数据
+        const games = [
+            {
+                id: 1,
+                title: "青春守护者",
+                description: "通过养成方式了解细胞抗衰老知识，包含细胞活力、胶原蛋白、抗氧化等科学概念，结合中医穴位护理元素。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='100%25' height='100%25' fill='%234ECDC4'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='40' text-anchor='middle' fill='white' dominant-baseline='middle'%3E青春%3C/text%3E%3C/svg%3E",
+                url: "youth_guardian.html",
+                categories: ["anti-aging", "education", "chinese-medicine"],
+                rating: 4.5,
+                ageRange: "14-35岁"
+            },
+            {
+                id: 2,
+                title: "细胞抗衰老模拟器",
+                description: "基于真实细胞生物学原理的抗衰老科学游戏，通过模拟细胞代谢过程，学习如何延缓细胞衰老。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='100%25' height='100%25' fill='%23BB8FCE'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='40' text-anchor='middle' fill='white' dominant-baseline='middle'%3E细胞%3C/text%3E%3C/svg%3E",
+                url: "anti_aging_cell_game.html",
+                categories: ["anti-aging", "science"],
+                rating: 4.0,
+                ageRange: "16-40岁"
+            },
+            {
+                id: 3,
+                title: "细胞系统连连看",
+                description: "以麻将玩法为基础，匹配相同类型的细胞器，了解细胞各部分的功能和相互关系，寓教于乐。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='bg6' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23BB8FCE'/%3E%3Cstop offset='100%25' stop-color='%238E44AD'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg6)'/%3E%3Crect x='150' y='100' width='80' height='100' rx='5' fill='rgba(255,255,255,0.8)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Ctext x='190' y='155' font-family='Arial' font-size='30' text-anchor='middle' fill='%238E44AD'%3E🧬%3C/text%3E%3Crect x='250' y='100' width='80' height='100' rx='5' fill='rgba(255,255,255,0.8)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Ctext x='290' y='155' font-family='Arial' font-size='30' text-anchor='middle' fill='%238E44AD'%3E🔬%3C/text%3E%3Crect x='350' y='100' width='80' height='100' rx='5' fill='rgba(255,255,255,0.8)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Ctext x='390' y='155' font-family='Arial' font-size='30' text-anchor='middle' fill='%238E44AD'%3E🧫%3C/text%3E%3Crect x='150' y='220' width='80' height='100' rx='5' fill='rgba(255,255,255,0.8)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Ctext x='190' y='275' font-family='Arial' font-size='30' text-anchor='middle' fill='%238E44AD'%3E🔬%3C/text%3E%3Ctext x='300' y='350' font-family='Arial' font-size='35' text-anchor='middle' fill='white' font-weight='bold'%3E细胞系统连连看%3C/text%3E%3C/svg%3E",
+                url: "cell_system_mahjong.html",
+                categories: ["matching", "education", "science"],
+                rating: 3.5,
+                ageRange: "10-16岁"
+            },
+            {
+                id: 4,
+                title: "穴位和细胞连连看",
+                description: "中医穴位与细胞知识结合的连连看游戏，在游戏中学习中医养生知识和细胞生物学知识。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='bg1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23BB8FCE'/%3E%3Cstop offset='100%25' stop-color='%238E44AD'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg1)'/%3E%3Ccircle cx='150' cy='100' r='80' fill='rgba(255,255,255,0.2)'/%3E%3Ctext x='150' y='115' font-family='Arial' font-size='30' text-anchor='middle' fill='white'%3E🧬%3C/text%3E%3Ccircle cx='450' cy='100' r='80' fill='rgba(255,255,255,0.2)'/%3E%3Ctext x='450' y='115' font-family='Arial' font-size='30' text-anchor='middle' fill='white'%3E🩸%3C/text%3E%3Ctext x='300' y='250' font-family='Arial' font-size='40' text-anchor='middle' fill='white' font-weight='bold'%3E穴位和细胞连连看%3C/text%3E%3Cpath d='M150 200 Q300 300 450 200' stroke='rgba(255,255,255,0.6)' stroke-width='5' fill='none'/%3E%3C/svg%3E",
+                url: "cell_acupoint_mahjong.html",
+                categories: ["matching", "chinese-medicine", "education"],
+                rating: 4.0,
+                ageRange: "12-40岁"
+            },
+            {
+                id: 5,
+                title: "增强版翻转式细胞连连看",
+                description: "融合趣味游戏与科学教育的休闲益智游戏，通过翻转卡片匹配方式学习和记忆各种细胞器的结构与功能。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='bg2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2385C1E9'/%3E%3Cstop offset='100%25' stop-color='%232874A6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg2)'/%3E%3Crect x='100' y='100' width='100' height='100' rx='10' fill='rgba(255,255,255,0.8)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Ctext x='150' y='165' font-family='Arial' font-size='40' text-anchor='middle' fill='%232874A6'%3E🧪%3C/text%3E%3Crect x='220' y='100' width='100' height='100' rx='10' fill='rgba(255,255,255,0.2)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Crect x='340' y='100' width='100' height='100' rx='10' fill='rgba(255,255,255,0.2)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Crect x='460' y='100' width='100' height='100' rx='10' fill='rgba(255,255,255,0.8)' stroke='rgba(255,255,255,0.5)' stroke-width='2'/%3E%3Ctext x='510' y='165' font-family='Arial' font-size='40' text-anchor='middle' fill='%232874A6'%3E🧬%3C/text%3E%3Ctext x='300' y='280' font-family='Arial' font-size='35' text-anchor='middle' fill='white' font-weight='bold'%3E增强版翻转式细胞连连看%3C/text%3E%3C/svg%3E",
+                url: "enhanced_flip_cell_game.html",
+                categories: ["matching", "science", "education"],
+                rating: 4.5,
+                ageRange: "10-30岁"
+            },
+            {
+                id: 6,
+                title: "简化版翻转式细胞连连看",
+                description: "适合初学者的简化版本，通过直观的翻转卡片匹配，轻松学习基础的细胞生物学知识。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='bg3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2382E0AA'/%3E%3Cstop offset='100%25' stop-color='%23229954'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg3)'/%3E%3Crect x='150' y='100' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='190' y='155' font-family='Arial' font-size='30' text-anchor='middle' fill='%23229954'%3E🔬%3C/text%3E%3Crect x='250' y='100' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='290' y='155' font-family='Arial' font-size='30' text-anchor='middle' fill='%23229954'%3E🧫%3C/text%3E%3Crect x='350' y='100' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='390' y='155' font-family='Arial' font-size='30' text-anchor='middle' fill='%23229954'%3E🧬%3C/text%3E%3Cpath d='M190 190 L290 190' stroke='rgba(255,255,255,0.8)' stroke-width='3' stroke-dasharray='5,5'/%3E%3Cpath d='M290 190 L390 190' stroke='rgba(255,255,255,0.8)' stroke-width='3'/%3E%3Ctext x='300' y='280' font-family='Arial' font-size='35' text-anchor='middle' fill='white' font-weight='bold'%3E简化版翻转式细胞连连看%3C/text%3E%3C/svg%3E",
+                url: "simple_flip_cell_game.html",
+                categories: ["matching", "education"],
+                rating: 4.0,
+                ageRange: "6-15岁"
+            },
+            {
+                id: 7,
+                title: "科学版细胞连连看",
+                description: "以准确的细胞器SVG图形和详细的科学描述，在游戏过程中传授专业的细胞生物学知识。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='bg4' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F8C471'/%3E%3Cstop offset='100%25' stop-color='%23D68910'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg4)'/%3E%3Ccircle cx='200' cy='200' r='100' fill='rgba(255,255,255,0.1)' stroke='rgba(255,255,255,0.3)' stroke-width='3'/%3E%3Ctext x='200' y='190' font-family='Arial' font-size='60' text-anchor='middle' fill='white'%3E🧫%3C/text%3E%3Ccircle cx='400' cy='150' r='50' fill='rgba(255,255,255,0.2)'/%3E%3Ctext x='400' y='150' font-family='Arial' font-size='25' text-anchor='middle' fill='white'%3E🔬%3C/text%3E%3Ccircle cx='450' cy='250' r='30' fill='rgba(255,255,255,0.2)'/%3E%3Ctext x='450' y='250' font-family='Arial' font-size='15' text-anchor='middle' fill='white'%3E🧬%3C/text%3E%3Ctext x='300' y='320' font-family='Arial' font-size='35' text-anchor='middle' fill='white' font-weight='bold'%3E科学版细胞连连看%3C/text%3E%3C/svg%3E",
+                url: "scientific_cell_matching.html",
+                categories: ["matching", "science", "education"],
+                rating: 4.5,
+                ageRange: "14-40岁"
+            },
+            {
+                id: 8,
+                title: "细胞连连看 - 细胞器配对游戏",
+                description: "专注于细胞器知识的连连看游戏，通过匹配相同的细胞器卡片，深入了解细胞内部结构和功能。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='bg5' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23BB8FCE'/%3E%3Cstop offset='100%25' stop-color='%238E44AD'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg5)'/%3E%3Crect x='150' y='120' width='60' height='60' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='180' y='160' font-family='Arial' font-size='25' text-anchor='middle' fill='%238E44AD'%3E🔬%3C/text%3E%3Crect x='240' y='120' width='60' height='60' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='270' y='160' font-family='Arial' font-size='25' text-anchor='middle' fill='%238E44AD'%3E🧪%3C/text%3E%3Crect x='330' y='120' width='60' height='60' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='360' y='160' font-family='Arial' font-size='25' text-anchor='middle' fill='%238E44AD'%3E🧫%3C/text%3E%3Crect x='420' y='120' width='60' height='60' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='450' y='160' font-family='Arial' font-size='25' text-anchor='middle' fill='%238E44AD'%3E🧬%3C/text%3E%3Crect x='150' y='220' width='60' height='60' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='180' y='260' font-family='Arial' font-size='25' text-anchor='middle' fill='%238E44AD'%3E🧪%3C/text%3E%3Ctext x='300' y='320' font-family='Arial' font-size='30' text-anchor='middle' fill='white' font-weight='bold'%3E细胞连连看 - 细胞器配对游戏%3C/text%3E%3C/svg%3E",
+                url: "cell_organelle_matching.html",
+                categories: ["matching", "science", "education"],
+                rating: 4.0,
+                ageRange: "12-35岁"
+            },
+            {
+                id: 9,
+                title: "细胞塔防",
+                description: "保护你的细胞免受病毒和有害细菌的入侵！合理布局免疫细胞塔防，学习免疫学知识，体验策略游戏的乐趣。",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='towerDefenseBg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23667eea'/%3E%3Cstop offset='100%25' stop-color='%23764ba2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23towerDefenseBg)'/%3E%3Crect x='100' y='100' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='140' y='150' font-family='Arial' font-size='30' text-anchor='middle' fill='%23764ba2'%3E🔴%3C/text%3E%3Crect x='200' y='200' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='240' y='250' font-family='Arial' font-size='30' text-anchor='middle' fill='%23764ba2'%3E🔵%3C/text%3E%3Crect x='300' y='100' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='340' y='150' font-family='Arial' font-size='30' text-anchor='middle' fill='%23764ba2'%3E🟠%3C/text%3E%3Crect x='400' y='200' width='80' height='80' rx='5' fill='rgba(255,255,255,0.8)'/%3E%3Ctext x='440' y='250' font-family='Arial' font-size='30' text-anchor='middle' fill='%23764ba2'%3E🟣%3C/text%3E%3Cpath d='M150 300 L200 300 L200 280 L250 280 L250 300 L300 300 L300 280 L350 280 L350 300 L400 300' stroke='rgba(255,255,255,0.6)' stroke-width='8' fill='none'/%3E%3Ccircle cx='420' cy='300' r='20' fill='rgba(255,255,255,0.3)'/%3E%3Ctext x='420' y='305' font-family='Arial' font-size='20' text-anchor='middle' fill='white'%3E🏠%3C/text%3E%3Ccircle cx='120' cy='300' r='20' fill='rgba(255,255,255,0.3)'/%3E%3Ctext x='120' y='305' font-family='Arial' font-size='20' text-anchor='middle' fill='white'%3E🦠%3C/text%3E%3Ctext x='300' y='370' font-family='Arial' font-size='35' text-anchor='middle' fill='white' font-weight='bold'%3E细胞塔防%3C/text%3E%3C/svg%3E",
+                url: "cell_defense.html",
+                categories: ["strategy", "science", "education"],
+                rating: 4.5,
+                ageRange: "10-40岁"
+            }
+        ];
+
+        // 分类信息
+        const categoryInfo = {
+            "anti-aging": {
+                title: "抗衰老主题",
+                description: "探索细胞抗衰老的科学原理，学习如何保持细胞活力和健康"
+            },
+            "matching": {
+                title: "连连看类",
+                description: "通过连连看玩法学习细胞知识，提高记忆力和认知能力"
+            },
+            "strategy": {
+                title: "策略类",
+                description: "运用策略思维解决细胞相关问题，锻炼逻辑能力"
+            },
+            "chinese-medicine": {
+                title: "中医养生",
+                description: "结合中医理论和细胞生物学，探索传统医学与现代科学的融合"
+            },
+            "science": {
+                title: "科学知识",
+                description: "深入了解细胞科学知识，学习专业的生物学概念"
+            },
+            "education": {
+                title: "教育类",
+                description: "专为教育场景设计，帮助学生更好地理解和记忆细胞知识"
+            }
+        };
+
+        // 从URL获取分类类型
+        function getCategoryType() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('type') || 'all';
+        }
+
+        // 生成星级评分HTML
+        function generateRatingHTML(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            
+            let html = '<div class="flex items-center text-yellow-400">';
+            
+            for (let i = 0; i < fullStars; i++) {
+                html += '<i class="fa fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                html += '<i class="fa fa-star-half-o"></i>';
+            }
+            
+            for (let i = 0; i < emptyStars; i++) {
+                html += '<i class="fa fa-star-o"></i>';
+            }
+            
+            html += `<span class="ml-2 text-gray-700 text-sm">${rating.toFixed(1)}</span></div>`;
+            return html;
+        }
+
+        // 加载分类页面内容
+        function loadCategoryContent() {
+            const categoryType = getCategoryType();
+            const gameListElement = document.getElementById('game-list');
+            const categoryTitleElement = document.getElementById('category-title');
+            const categoryDescriptionElement = document.getElementById('category-description');
+            
+            // 更新页面标题和描述
+            if (categoryType !== 'all' && categoryInfo[categoryType]) {
+                categoryTitleElement.textContent = categoryInfo[categoryType].title;
+                categoryDescriptionElement.textContent = categoryInfo[categoryType].description;
+            } else {
+                categoryTitleElement.textContent = '所有游戏';
+                categoryDescriptionElement.textContent = '探索我们的全部细胞科学游戏，找到最适合您的游戏体验';
+            }
+            
+            // 筛选游戏
+            let filteredGames = games;
+            if (categoryType !== 'all') {
+                filteredGames = games.filter(game => game.categories.includes(categoryType));
+            }
+            
+            // 生成游戏列表HTML
+            if (filteredGames.length === 0) {
+                gameListElement.innerHTML = `
+                    <div class="col-span-full text-center py-20">
+                        <i class="fa fa-frown-o text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-lg text-gray-500">暂无该分类的游戏</p>
+                    </div>
+                `;
+            } else {
+                let gameHTML = '';
+                filteredGames.forEach(game => {
+                    gameHTML += `
+                        <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover group border border-gray-100">
+                            <div class="relative">
+                                <img src="${game.image}" alt="${game.title}" class="w-full h-56 object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-custom flex items-end">
+                                    <div class="p-4 w-full">
+                                        <a href="${game.url}" class="block text-center bg-white text-primary font-medium py-2 rounded-lg hover:bg-primary hover:text-white transition-custom">
+                                            立即游玩
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-dark mb-2">${game.title}</h3>
+                                <p class="text-gray-600 mb-4">${game.description}</p>
+                                <div class="flex items-center justify-between">
+                                    ${generateRatingHTML(game.rating)}
+                                    <span class="text-sm text-gray-500">适合年龄: ${game.ageRange}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                gameListElement.innerHTML = gameHTML;
+            }
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategoryContent();
+            
+            // 导航栏滚动效果
+            window.addEventListener('scroll', function() {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 10) {
+                    navbar.classList.add('shadow-md');
+                    navbar.classList.remove('shadow-sm');
+                } else {
+                    navbar.classList.add('shadow-sm');
+                    navbar.classList.remove('shadow-md');
+                }
+            });
+            
+            // 返回顶部按钮
+            const backToTopButton = document.getElementById('backToTop');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopButton.classList.remove('opacity-0', 'invisible');
+                    backToTopButton.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTopButton.classList.add('opacity-0', 'invisible');
+                    backToTopButton.classList.remove('opacity-100', 'visible');
+                }
+            });
+            
+            backToTopButton.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>

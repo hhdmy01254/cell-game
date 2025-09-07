@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞系统连连看</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        h1 {
+            color: #185a9d;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            justify-items: center;
+        }
+        
+        .card {
+            width: 80px;
+            height: 80px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            color: white;
+        }
+        
+        .card-front svg {
+            width: 60%;
+            height: 60%;
+        }
+        
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            border: 2px solid #43cea2;
+        }
+        
+        .card-back svg {
+            width: 70%;
+            height: 70%;
+        }
+        
+        .card.hidden {
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s 0.5s, opacity 0.5s;
+        }
+        
+        .connection-line {
+            position: absolute;
+            background: rgba(67, 206, 162, 0.6);
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .controls {
+            margin-top: 30px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 0 10px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(67, 206, 162, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal h2 {
+            color: #185a9d;
+            margin-bottom: 20px;
+        }
+        
+        .knowledge-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .knowledge-section h3 {
+            color: #185a9d;
+            margin-bottom: 10px;
+        }
+        
+        .knowledge-item {
+            margin-bottom: 15px;
+        }
+        
+        .organelle-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .organelle-info svg {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+        }
+        
+        .organelle-details {
+            flex: 1;
+        }
+        
+        .organelle-name {
+            font-weight: bold;
+            color: #185a9d;
+            margin-bottom: 5px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 5px;
+            }
+            
+            .card {
+                width: 50px;
+                height: 50px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>细胞系统连连看</h1>
+        
+        <div class="game-info">
+            <div>时间: <span id="timer">00:00</span></div>
+            <div>步数: <span id="moves">0</span></div>
+            <div>剩余: <span id="remaining">32</span></div>
+        </div>
+        
+        <div id="game-board" class="game-board"></div>
+        
+        <div class="controls">
+            <button id="start-btn">开始游戏</button>
+            <button id="restart-btn">重新开始</button>
+            <button id="hint-btn">提示</button>
+            <button id="help-btn">帮助</button>
+        </div>
+        
+        <div class="knowledge-section">
+            <h3>细胞知识</h3>
+            <div id="knowledge-content">
+                <p>点击两张相同的卡片进行消除，每消除一对卡片将获得相关的细胞知识！</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <h2>恭喜你！</h2>
+            <p>你成功完成了细胞系统连连看！</p>
+            <p>用时: <span id="final-time">00:00</span></p>
+            <p>步数: <span id="final-moves">0</span></p>
+            <button id="play-again-btn">再玩一次</button>
+        </div>
+    </div>
+    
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <h2>游戏规则</h2>
+            <p>1. 点击两张相同的卡片进行消除</p>
+            <p>2. 两张卡片之间最多可以转折两次</p>
+            <p>3. 在限定时间内消除所有卡片</p>
+            <p>4. 每消除一对卡片可以学习相关细胞知识</p>
+            <button id="close-help-btn">关闭</button>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏配置
+            const config = {
+                rows: 4,
+                cols: 8,
+                totalCards: 32,
+                cardTypes: 16,
+                hintCooldown: 3000, // 提示冷却时间(ms)
+                timeLimit: 300 // 游戏时间限制(秒)
+            };
+            
+            // DOM元素
+            const gameBoard = document.getElementById('game-board');
+            const timerElement = document.getElementById('timer');
+            const movesElement = document.getElementById('moves');
+            const remainingElement = document.getElementById('remaining');
+            const startButton = document.getElementById('start-btn');
+            const restartButton = document.getElementById('restart-btn');
+            const hintButton = document.getElementById('hint-btn');
+            const helpButton = document.getElementById('help-btn');
+            const successModal = document.getElementById('success-modal');
+            const helpModal = document.getElementById('help-modal');
+            const playAgainButton = document.getElementById('play-again-btn');
+            const closeHelpButton = document.getElementById('close-help-btn');
+            const finalTimeElement = document.getElementById('final-time');
+            const finalMovesElement = document.getElementById('final-moves');
+            const knowledgeContent = document.getElementById('knowledge-content');
+            
+            // 游戏状态
+            let cards = [];
+            let selectedCards = [];
+            let matchedCards = [];
+            let isProcessing = false;
+            let moves = 0;
+            let timer = null;
+            let seconds = 0;
+            let canUseHint = true;
+            let connectionLine = null;
+            
+            // 细胞系统知识数据库（DNA、RNA、细胞器等） - 简化版图形，更容易识别
+            const cellKnowledge = {
+                '细胞膜': {
+                    name: '细胞膜',
+                    description: '细胞膜是细胞的边界，由磷脂双分子层和蛋白质组成，控制物质进出细胞，维持细胞内环境稳定。它就像细胞的"皮肤"，保护细胞内部结构并控制什么可以进入或离开细胞。',
+                    simpleName: '细胞膜',
+                    color: '#4361ee',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的细胞膜图形 - 更容易识别 -->
+                        <rect x="10" y="10" width="80" height="80" fill="none" stroke="#4361ee" stroke-width="6" rx="5"/>
+                        <line x1="10" y1="15" x2="90" y2="15" stroke="#4361ee" stroke-width="3" stroke-dasharray="5,3"/>
+                        <line x1="10" y1="20" x2="90" y2="20" stroke="#4361ee" stroke-width="3"/>
+                        <!-- 明显的标识点 -->
+                        <circle cx="30" cy="15" r="6" fill="#4361ee"/>
+                        <circle cx="70" cy="80" r="6" fill="#4361ee"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="50" font-size="12" text-anchor="middle" fill="#4361ee">膜</text>
+                    </svg>`
+                },
+                '细胞核': {
+                    name: '细胞核',
+                    description: '细胞核是细胞的控制中心，包含遗传物质DNA，调控细胞的生长、分裂和蛋白质合成。它是细胞的"大脑"，存储着决定细胞功能的遗传信息。',
+                    simpleName: '细胞核',
+                    color: '#e63946',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的细胞核图形 - 更容易识别 -->
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#e63946" stroke-width="6"/>
+                        <circle cx="50" cy="50" r="30" fill="#fff0f3"/>
+                        <!-- 明显的核仁 -->
+                        <circle cx="50" cy="50" r="15" fill="#e63946"/>
+                        <!-- 简单的DNA表示 -->
+                        <path d="M35,45 Q50,35 65,45" fill="none" stroke="#e63946" stroke-width="2"/>
+                        <path d="M35,55 Q50,65 65,55" fill="none" stroke="#e63946" stroke-width="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="14" text-anchor="middle" fill="white">核</text>
+                    </svg>`
+                },
+                '线粒体': {
+                    name: '线粒体',
+                    description: '线粒体是细胞的"动力工厂"，通过有氧呼吸将有机物分解并释放能量，产生ATP。它为细胞的各种活动提供能量，就像细胞的"发电厂"。',
+                    simpleName: '线粒体',
+                    color: '#2a9d8f',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的线粒体图形 - 更容易识别 -->
+                        <rect x="20" y="30" width="60" height="40" fill="#2a9d8f" rx="15"/>
+                        <!-- 简化的嵴 -->
+                        <path d="M30,35 L30,65" fill="none" stroke="#264653" stroke-width="2"/>
+                        <path d="M45,35 L45,65" fill="none" stroke="#264653" stroke-width="2"/>
+                        <path d="M60,35 L60,65" fill="none" stroke="#264653" stroke-width="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="white">线粒体</text>
+                    </svg>`
+                },
+                '核糖体': {
+                    name: '核糖体',
+                    description: '核糖体是蛋白质合成的场所，由RNA和蛋白质组成，分为游离核糖体和附着核糖体。它就像细胞的"蛋白质工厂"，根据DNA的指令制造蛋白质。',
+                    simpleName: '核糖体',
+                    color: '#f4a261',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的核糖体图形 - 更容易识别 -->
+                        <circle cx="50" cy="50" r="35" fill="#f4a261"/>
+                        <!-- 大小亚基 -->
+                        <circle cx="40" cy="45" r="15" fill="#e76f51"/>
+                        <circle cx="65" cy="55" r="12" fill="#e76f51"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="white">核糖体</text>
+                    </svg>`
+                },
+                '内质网': {
+                    name: '内质网',
+                    description: '内质网是由膜连接而成的网状结构，参与蛋白质和脂质的合成与运输，有粗面和滑面两种类型。它就像细胞的"运输系统"和"加工厂"。',
+                    simpleName: '内质网',
+                    color: '#9c6644',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的内质网图形 - 更容易识别 -->
+                        <rect x="20" y="20" width="60" height="60" fill="none" stroke="#9c6644" stroke-width="4"/>
+                        <!-- 简化的网状结构 -->
+                        <path d="M25,30 Q50,40 75,30" fill="none" stroke="#9c6644" stroke-width="3"/>
+                        <path d="M25,50 Q50,60 75,50" fill="none" stroke="#9c6644" stroke-width="3"/>
+                        <path d="M25,70 Q50,60 75,70" fill="none" stroke="#9c6644" stroke-width="3"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#9c6644">内质网</text>
+                    </svg>`
+                },
+                '高尔基体': {
+                    name: '高尔基体',
+                    description: '高尔基体由扁平膜囊和小泡组成，负责蛋白质的加工、分类和包装，是细胞的"物流中心"。它就像细胞的"包装车间"，将蛋白质打包并运送到需要的地方。',
+                    simpleName: '高尔基体',
+                    color: '#6d597a',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的高尔基体图形 - 更容易识别 -->
+                        <rect x="25" y="30" width="50" height="40" fill="none" stroke="#6d597a" stroke-width="4"/>
+                        <!-- 堆叠的膜囊 -->
+                        <rect x="30" y="35" width="40" height="8" fill="#6d597a" rx="2"/>
+                        <rect x="35" y="48" width="30" height="8" fill="#6d597a" rx="2"/>
+                        <rect x="30" y="61" width="40" height="8" fill="#6d597a" rx="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#6d597a">高尔基体</text>
+                    </svg>`
+                },
+                '溶酶体': {
+                    name: '溶酶体',
+                    description: '溶酶体含有多种水解酶，可分解细胞内的废物、衰老的细胞器和外来物质，被称为"细胞的消化车间"。它就像细胞的"垃圾处理厂"和"回收站"。',
+                    simpleName: '溶酶体',
+                    color: '#ef476f',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的溶酶体图形 - 更容易识别 -->
+                        <circle cx="50" cy="50" r="30" fill="#ffd166"/>
+                        <circle cx="50" cy="50" r="28" fill="none" stroke="#ef476f" stroke-width="5"/>
+                        <!-- 表示酶的图形 -->
+                        <path d="M35,40 L55,60" stroke="#ef476f" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M55,40 L35,60" stroke="#ef476f" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#ef476f">溶酶体</text>
+                    </svg>`
+                },
+                '液泡': {
+                    name: '液泡',
+                    description: '液泡主要存在于植物细胞中，内含细胞液，具有调节细胞内环境、维持细胞形态等功能。它就像细胞的"水库"和"储存室"。',
+                    simpleName: '液泡',
+                    color: '#118ab2',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的液泡图形 - 更容易识别 -->
+                        <rect x="20" y="20" width="60" height="60" fill="#caf0f8" stroke="#118ab2" stroke-width="4" rx="5"/>
+                        <!-- 表示液体的波纹 -->
+                        <path d="M25,30 Q50,35 75,30" fill="none" stroke="#118ab2" stroke-width="2" stroke-dasharray="3,2"/>
+                        <path d="M25,40 Q50,45 75,40" fill="none" stroke="#118ab2" stroke-width="2" stroke-dasharray="3,2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#118ab2">液泡</text>
+                    </svg>`
+                },
+                '叶绿体': {
+                    name: '叶绿体',
+                    description: '叶绿体是植物进行光合作用的场所，含有叶绿素，能将光能转化为化学能并储存起来。它就像植物细胞的"太阳能电池板"，为植物制造食物。',
+                    simpleName: '叶绿体',
+                    color: '#2ecc71',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的叶绿体图形 - 更容易识别 -->
+                        <ellipse cx="50" cy="50" rx="35" ry="25" fill="#2ecc71"/>
+                        <ellipse cx="50" cy="50" rx="32" ry="22" fill="none" stroke="#27ae60" stroke-width="3"/>
+                        <!-- 类囊体堆叠 -->
+                        <path d="M30,50 L70,50" fill="none" stroke="#22c55e" stroke-width="3"/>
+                        <path d="M35,40 L65,40" fill="none" stroke="#22c55e" stroke-width="3"/>
+                        <path d="M35,60 L65,60" fill="none" stroke="#22c55e" stroke-width="3"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="white">叶绿体</text>
+                    </svg>`
+                },
+                '中心体': {
+                    name: '中心体',
+                    description: '中心体存在于动物细胞和某些低等植物细胞中，与细胞的有丝分裂有关，参与纺锤体的形成。它就像细胞分裂时的"指挥中心"，帮助细胞正确分裂。',
+                    simpleName: '中心体',
+                    color: '#8338ec',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的中心体图形 - 更容易识别 -->
+                        <circle cx="35" cy="50" r="15" fill="#8338ec"/>
+                        <circle cx="65" cy="50" r="15" fill="#8338ec"/>
+                        <!-- 连接线 -->
+                        <line x1="50" y1="50" x2="50" y2="50" stroke="#8338ec" stroke-width="3"/>
+                        <!-- 表示微管的线条 -->
+                        <line x1="20" y1="50" x2="35" y2="50" stroke="#8338ec" stroke-width="2"/>
+                        <line x1="65" y1="50" x2="80" y2="50" stroke="#8338ec" stroke-width="2"/>
+                        <line x1="35" y1="35" x2="45" y2="45" stroke="#8338ec" stroke-width="2"/>
+                        <line x1="65" y1="35" x2="55" y2="45" stroke="#8338ec" stroke-width="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#8338ec">中心体</text>
+                    </svg>`
+                },
+                '细胞骨架': {
+                    name: '细胞骨架',
+                    description: '细胞骨架由蛋白质纤维组成，包括微丝、微管和中间纤维，维持细胞形态并参与细胞运动。它就像细胞的"骨架"和"肌肉"，给细胞提供形状和支持运动。',
+                    simpleName: '细胞骨架',
+                    color: '#fb5607',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的细胞骨架图形 - 更容易识别 -->
+                        <line x1="20" y1="20" x2="80" y2="20" stroke="#fb5607" stroke-width="3"/>
+                        <line x1="20" y1="50" x2="80" y2="50" stroke="#fb5607" stroke-width="3"/>
+                        <line x1="20" y1="80" x2="80" y2="80" stroke="#fb5607" stroke-width="3"/>
+                        <line x1="20" y1="20" x2="20" y2="80" stroke="#fb5607" stroke-width="3"/>
+                        <line x1="50" y1="20" x2="50" y2="80" stroke="#fb5607" stroke-width="3"/>
+                        <line x1="80" y1="20" x2="80" y2="80" stroke="#fb5607" stroke-width="3"/>
+                        <!-- 交叉支撑 -->
+                        <path d="M30,30 Q50,50 70,70" fill="none" stroke="#fb5607" stroke-width="2"/>
+                        <path d="M70,30 Q50,50 30,70" fill="none" stroke="#fb5607" stroke-width="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#fb5607">细胞骨架</text>
+                    </svg>`
+                },
+                'DNA': {
+                    name: 'DNA',
+                    description: 'DNA是脱氧核糖核酸的简称，是主要的遗传物质，呈双螺旋结构，携带生物体的遗传信息。它就像细胞的"身份证"和" instruction manual"，包含了生物体发育和功能的全部信息。',
+                    simpleName: 'DNA',
+                    color: '#9b5de5',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的DNA图形 - 更容易识别 -->
+                        <path d="M20,30 Q35,45 50,30 T80,30" fill="none" stroke="#9b5de5" stroke-width="4"/>
+                        <path d="M20,70 Q35,55 50,70 T80,70" fill="none" stroke="#9b5de5" stroke-width="4"/>
+                        <!-- 连接碱基对 -->
+                        <line x1="20" y1="30" x2="20" y2="70" stroke="#f15bb5" stroke-width="2"/>
+                        <line x1="50" y1="30" x2="50" y2="70" stroke="#f15bb5" stroke-width="2"/>
+                        <line x1="80" y1="30" x2="80" y2="70" stroke="#f15bb5" stroke-width="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="14" text-anchor="middle" fill="#9b5de5">DNA</text>
+                    </svg>`
+                },
+                'RNA': {
+                    name: 'RNA',
+                    description: 'RNA是核糖核酸的简称，在蛋白质合成过程中起重要作用，包括mRNA、tRNA和rRNA三种主要类型。它就像DNA的"信使"和"翻译官"，帮助将DNA的信息转化为蛋白质。',
+                    simpleName: 'RNA',
+                    color: '#06d6a0',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的RNA图形 - 更容易识别 -->
+                        <path d="M20,30 Q35,50 50,30 T80,30" fill="none" stroke="#06d6a0" stroke-width="4"/>
+                        <!-- RNA的特征结构 -->
+                        <path d="M35,50 Q40,60 45,50" fill="none" stroke="#06d6a0" stroke-width="3"/>
+                        <path d="M65,50 Q70,60 75,50" fill="none" stroke="#06d6a0" stroke-width="3"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="14" text-anchor="middle" fill="#06d6a0">RNA</text>
+                    </svg>`
+                },
+                '核仁': {
+                    name: '核仁',
+                    description: '核仁是细胞核内的结构，与核糖体RNA的合成和核糖体的形成有关。它就像细胞核内的"核糖体工厂"，负责生产核糖体的重要组成部分。',
+                    simpleName: '核仁',
+                    color: '#ff9f1c',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的核仁图形 - 更容易识别 -->
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#e63946" stroke-width="4"/>
+                        <circle cx="50" cy="50" r="30" fill="#fff0f3"/>
+                        <!-- 明显的核仁 -->
+                        <circle cx="50" cy="50" r="20" fill="#ff9f1c"/>
+                        <!-- 表示rRNA的图形 -->
+                        <path d="M35,40 Q50,30 65,40" fill="none" stroke="#ff9f1c" stroke-width="2"/>
+                        <path d="M35,60 Q50,70 65,60" fill="none" stroke="#ff9f1c" stroke-width="2"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="14" text-anchor="middle" fill="white">核仁</text>
+                    </svg>`
+                },
+                '核孔': {
+                    name: '核孔',
+                    description: '核孔是细胞核膜上的通道，允许某些大分子物质（如mRNA和蛋白质）进出细胞核。它就像细胞核的"门"，控制着细胞核与细胞质之间的物质交换。',
+                    simpleName: '核孔',
+                    color: '#d62828',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的核孔图形 - 更容易识别 -->
+                        <rect x="20" y="20" width="60" height="60" fill="none" stroke="#d62828" stroke-width="4"/>
+                        <!-- 核孔复合物 -->
+                        <circle cx="50" cy="50" r="15" fill="#f77f00"/>
+                        <circle cx="50" cy="50" r="12" fill="none" stroke="#d62828" stroke-width="2"/>
+                        <!-- 周围的小核孔 -->
+                        <circle cx="30" cy="30" r="5" fill="#d62828"/>
+                        <circle cx="70" cy="30" r="5" fill="#d62828"/>
+                        <circle cx="30" cy="70" r="5" fill="#d62828"/>
+                        <circle cx="70" cy="70" r="5" fill="#d62828"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="12" text-anchor="middle" fill="#d62828">核孔</text>
+                    </svg>`
+                },
+                '过氧化物酶体': {
+                    name: '过氧化物酶体',
+                    description: '过氧化物酶体是一种含有多种氧化酶的细胞器，能分解过氧化氢等有害物质，参与脂质代谢。它就像细胞的"解毒工厂"，帮助细胞清除有害物质。（您提到的"吸包器"可能是指这个细胞器的功能，它能吸收并分解细胞内的过氧化物等有害物质。）',
+                    simpleName: '过氧化物酶体',
+                    color: '#c77dff',
+                    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 简化的过氧化物酶体图形 - 更容易识别 -->
+                        <circle cx="50" cy="50" r="30" fill="#e0aaff"/>
+                        <circle cx="50" cy="50" r="28" fill="none" stroke="#c77dff" stroke-width="4"/>
+                        <!-- 表示酶的图形 -->
+                        <path d="M40,40 L60,60" stroke="#c77dff" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M60,40 L40,60" stroke="#c77dff" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 表示解毒功能的图形 -->
+                        <circle cx="35" cy="35" r="4" fill="#7b2cbf"/>
+                        <circle cx="65" cy="65" r="4" fill="#7b2cbf"/>
+                        <!-- 添加文字标签 -->
+                        <text x="50" y="55" font-size="10" text-anchor="middle" fill="#7b2cbf">过氧化物酶体</text>
+                    </svg>`
+                }
+            };
+            
+            // 创建卡片数据
+            function createCards() {
+                const types = Object.keys(cellKnowledge);
+                const pairs = [];
+                
+                // 选择16种类型（因为需要32张卡片）
+                for (let i = 0; i < config.cardTypes; i++) {
+                    pairs.push(types[i]);
+                    pairs.push(types[i]);
+                }
+                
+                // 打乱顺序
+                for (let i = pairs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+                }
+                
+                // 创建卡片对象
+                cards = pairs.map((type, index) => ({
+                    id: index,
+                    type: type,
+                    flipped: false,
+                    matched: false,
+                    row: Math.floor(index / config.cols),
+                    col: index % config.cols
+                }));
+            }
+            
+            // 渲染游戏板
+            function renderGameBoard() {
+                gameBoard.innerHTML = '';
+                gameBoard.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+                
+                cards.forEach(card => {
+                    const cardElement = document.createElement('div');
+                    cardElement.className = `card ${card.flipped ? 'flipped' : ''} ${card.matched ? 'hidden' : ''}`;
+                    cardElement.dataset.id = card.id;
+                    
+                    // 获取卡片的SVG内容
+                    const cellType = cellKnowledge[card.type];
+                    const cardFrontSVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="30" fill="none" stroke="white" stroke-width="4" stroke-dasharray="10,5"/><circle cx="50" cy="50" r="15" fill="white"/></svg>`;
+                    
+                    cardElement.innerHTML = `
+                        <div class="card-inner">
+                            <div class="card-front">
+                                ${cardFrontSVG}
+                            </div>
+                            <div class="card-back">
+                                ${cellType.svg}
+                            </div>
+                        </div>
+                    `;
+                    
+                    cardElement.addEventListener('click', () => handleCardClick(card));
+                    gameBoard.appendChild(cardElement);
+                });
+            }
+            
+            // 处理卡片点击
+            function handleCardClick(card) {
+                // 如果正在处理中、卡片已翻开或已匹配，则不处理
+                if (isProcessing || card.flipped || card.matched) {
+                    return;
+                }
+                
+                // 如果已经选择了两张卡片，则不处理
+                if (selectedCards.length >= 2) {
+                    return;
+                }
+                
+                // 翻开卡片
+                flipCard(card);
+                
+                // 添加到选中的卡片
+                selectedCards.push(card);
+                
+                // 如果选择了两张卡片，检查是否匹配
+                if (selectedCards.length === 2) {
+                    moves++;
+                    movesElement.textContent = moves;
+                    checkMatch();
+                }
+            }
+            
+            // 翻卡卡片
+            function flipCard(card) {
+                card.flipped = true;
+                const cardElement = document.querySelector(`.card[data-id="${card.id}"]`);
+                cardElement.classList.add('flipped');
+            }
+            
+            // 检查两张卡片是否匹配
+            function checkMatch() {
+                isProcessing = true;
+                const [card1, card2] = selectedCards;
+                
+                if (card1.type === card2.type) {
+                    // 匹配成功
+                    setTimeout(() => {
+                        // 显示连接线动画
+                        showConnection(card1, card2);
+                        
+                        // 标记为已匹配
+                        card1.matched = true;
+                        card2.matched = true;
+                        matchedCards.push(card1, card2);
+                        
+                        // 更新剩余卡片数量
+                        const remaining = config.totalCards - matchedCards.length;
+                        remainingElement.textContent = remaining;
+                        
+                        // 显示细胞知识
+                        showKnowledge(card1.type);
+                        
+                        // 检查游戏是否结束
+                        if (remaining === 0) {
+                            endGame(true);
+                        }
+                        
+                        // 清空选中的卡片
+                        selectedCards = [];
+                        isProcessing = false;
+                    }, 600);
+                } else {
+                    // 匹配失败
+                    setTimeout(() => {
+                        // 翻回卡片
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        const cardElement1 = document.querySelector(`.card[data-id="${card1.id}"]`);
+                        const cardElement2 = document.querySelector(`.card[data-id="${card2.id}"]`);
+                        cardElement1.classList.remove('flipped');
+                        cardElement2.classList.remove('flipped');
+                        
+                        // 清空选中的卡片
+                        selectedCards = [];
+                        isProcessing = false;
+                    }, 1000);
+                }
+            }
+            
+            // 显示连接线
+            function showConnection(card1, card2) {
+                // 移除之前的连接线
+                if (connectionLine) {
+                    connectionLine.remove();
+                }
+                
+                // 获取卡片元素位置
+                const cardElement1 = document.querySelector(`.card[data-id="${card1.id}"]`);
+                const cardElement2 = document.querySelector(`.card[data-id="${card2.id}"]`);
+                const rect1 = cardElement1.getBoundingClientRect();
+                const rect2 = cardElement2.getBoundingClientRect();
+                const boardRect = gameBoard.getBoundingClientRect();
+                
+                // 计算中心点
+                const center1 = {
+                    x: rect1.left - boardRect.left + rect1.width / 2,
+                    y: rect1.top - boardRect.top + rect1.height / 2
+                };
+                const center2 = {
+                    x: rect2.left - boardRect.left + rect2.width / 2,
+                    y: rect2.top - boardRect.top + rect2.height / 2
+                };
+                
+                // 创建连接线
+                connectionLine = document.createElement('div');
+                connectionLine.className = 'connection-line';
+                connectionLine.style.position = 'absolute';
+                connectionLine.style.zIndex = '10';
+                
+                // 计算线的长度和角度
+                const dx = center2.x - center1.x;
+                const dy = center2.y - center1.y;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                // 设置线的样式
+                connectionLine.style.width = `${length}px`;
+                connectionLine.style.height = '4px';
+                connectionLine.style.backgroundColor = 'rgba(67, 206, 162, 0.8)';
+                connectionLine.style.borderRadius = '2px';
+                connectionLine.style.transformOrigin = '0 50%';
+                connectionLine.style.transform = `translate(${center1.x}px, ${center1.y}px) rotate(${angle}deg)`;
+                connectionLine.style.left = '0';
+                connectionLine.style.top = '0';
+                connectionLine.style.pointerEvents = 'none';
+                
+                // 添加到游戏板
+                gameBoard.style.position = 'relative';
+                gameBoard.appendChild(connectionLine);
+                
+                // 2秒后移除连接线
+                setTimeout(() => {
+                    if (connectionLine) {
+                        connectionLine.remove();
+                        connectionLine = null;
+                    }
+                }, 2000);
+            }
+            
+            // 显示细胞知识
+            function showKnowledge(type) {
+                const cellInfo = cellKnowledge[type];
+                knowledgeContent.innerHTML = `
+                    <div class="organelle-info">
+                        ${cellInfo.svg}
+                        <div class="organelle-details">
+                            <div class="organelle-name">${cellInfo.name}</div>
+                            <p>${cellInfo.description}</p>
+                            <div style="margin-top: 10px; padding: 10px; background-color: #f0f8ff; border-radius: 5px; border-left: 4px solid ${cellInfo.color};">
+                                <strong>功能比喻：</strong>${getFunctionAnalogy(type)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 获取细胞器功能的比喻说明
+            function getFunctionAnalogy(type) {
+                const analogies = {
+                    '细胞膜': '就像细胞的皮肤和边防检查站，控制着什么可以进入或离开细胞。',
+                    '细胞核': '就像细胞的大脑和指挥中心，存储着遗传信息并控制细胞活动。',
+                    '线粒体': '就像细胞的发电厂，为细胞的各种活动提供能量。',
+                    '核糖体': '就像细胞的蛋白质工厂，根据DNA的指令制造蛋白质。',
+                    '内质网': '就像细胞的运输系统和加工厂，参与物质的合成和运输。',
+                    '高尔基体': '就像细胞的包装车间和物流中心，负责物质的加工和分发。',
+                    '溶酶体': '就像细胞的垃圾处理厂和回收站，分解废物和有害物质。',
+                    '液泡': '就像细胞的水库和储存室，储存水分和各种物质。',
+                    '叶绿体': '就像植物细胞的太阳能电池板，通过光合作用制造食物。',
+                    '中心体': '就像细胞分裂时的指挥中心，帮助细胞正确分裂。',
+                    '细胞骨架': '就像细胞的骨架和肌肉，维持细胞形状并帮助细胞运动。',
+                    'DNA': '就像细胞的身份证和说明书，包含了生物体的全部遗传信息。',
+                    'RNA': '就像DNA的信使和翻译官，帮助将遗传信息转化为蛋白质。',
+                    '核仁': '就像细胞核内的核糖体工厂，负责生产核糖体的组成部分。',
+                    '核孔': '就像细胞核的门户，控制着细胞核与细胞质之间的物质交换。',
+                    '过氧化物酶体': '就像细胞的解毒工厂，清除细胞内的有害物质，您提到的"吸包器"可能指的就是它的这种功能。'
+                };
+                
+                return analogies[type] || '';
+            }
+            
+            // 开始游戏
+            function startGame() {
+                // 重置游戏状态
+                resetGame();
+                
+                // 创建卡片
+                createCards();
+                
+                // 渲染游戏板
+                renderGameBoard();
+                
+                // 启动计时器
+                startTimer();
+                
+                // 禁用开始按钮
+                startButton.disabled = true;
+                startButton.style.opacity = '0.5';
+            }
+            
+            // 重置游戏
+            function resetGame() {
+                // 清除计时器
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                
+                // 重置游戏状态
+                seconds = 0;
+                moves = 0;
+                selectedCards = [];
+                matchedCards = [];
+                isProcessing = false;
+                canUseHint = true;
+                
+                // 更新UI
+                timerElement.textContent = '00:00';
+                movesElement.textContent = '0';
+                remainingElement.textContent = config.totalCards;
+                knowledgeContent.innerHTML = '<p>点击两张相同的卡片进行消除，每消除一对卡片将获得相关的细胞知识！</p>';
+                
+                // 启用开始按钮
+                startButton.disabled = false;
+                startButton.style.opacity = '1';
+                
+                // 隐藏模态框
+                successModal.style.display = 'none';
+                helpModal.style.display = 'none';
+                
+                // 移除连接线
+                if (connectionLine) {
+                    connectionLine.remove();
+                    connectionLine = null;
+                }
+            }
+            
+            // 启动计时器
+            function startTimer() {
+                seconds = 0;
+                timer = setInterval(() => {
+                    seconds++;
+                    
+                    // 更新计时器显示
+                    const minutes = Math.floor(seconds / 60);
+                    const remainingSeconds = seconds % 60;
+                    timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+                    
+                    // 检查时间是否用完
+                    if (seconds >= config.timeLimit) {
+                        endGame(false);
+                    }
+                }, 1000);
+            }
+            
+            // 结束游戏
+            function endGame(isSuccess) {
+                // 停止计时器
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                
+                if (isSuccess) {
+                    // 显示成功模态框
+                    finalTimeElement.textContent = timerElement.textContent;
+                    finalMovesElement.textContent = moves;
+                    successModal.style.display = 'flex';
+                } else {
+                    // 游戏失败
+                    alert('时间到！游戏失败！');
+                    resetGame();
+                }
+            }
+            
+            // 提供提示 - 全新改进版，更智能的提示系统
+            function showHint() {
+                if (!canUseHint || matchedCards.length >= config.totalCards) {
+                    return;
+                }
+                
+                // 禁用提示按钮一段时间
+                canUseHint = false;
+                hintButton.disabled = true;
+                hintButton.style.opacity = '0.5';
+                hintButton.textContent = '提示冷却中...';
+                
+                setTimeout(() => {
+                    canUseHint = true;
+                    hintButton.disabled = false;
+                    hintButton.style.opacity = '1';
+                    hintButton.textContent = '提示';
+                }, config.hintCooldown);
+                
+                // 查找可匹配的卡片对
+                const unmatchedCards = cards.filter(card => !card.matched && !card.flipped);
+                
+                // 收集所有可匹配的卡片对
+                const matchedPairs = [];
+                for (let i = 0; i < unmatchedCards.length; i++) {
+                    for (let j = i + 1; j < unmatchedCards.length; j++) {
+                        if (unmatchedCards[i].type === unmatchedCards[j].type && canConnect(unmatchedCards[i], unmatchedCards[j])) {
+                            matchedPairs.push([unmatchedCards[i], unmatchedCards[j]]);
+                        }
+                    }
+                }
+                
+                if (matchedPairs.length > 0) {
+                    // 随机选择一对（避免总是提示相同的细胞器）
+                    const randomIndex = Math.floor(Math.random() * matchedPairs.length);
+                    const [card1, card2] = matchedPairs[randomIndex];
+                    
+                    // 高亮显示这对卡片
+                    highlightHint(card1, card2);
+                    
+                    // 随机生成不同类型的提示信息
+                    const hintTypes = [
+                        `试试连接这对${card1.type}`,
+                        `${card1.type}可以和另一张${card2.type}连接`,
+                        `找到一对${card1.type}，它们之间有路径`,
+                        `这两张${card1.type}能够连接`,
+                        `提示：${card1.type}的匹配就在这里`
+                    ];
+                    
+                    const randomHint = hintTypes[Math.floor(Math.random() * hintTypes.length)];
+                    
+                    // 显示多样化的文字提示
+                    showMessage(randomHint, 'tip');
+                }
+            }
+            
+            // 显示提示信息 - 改进版，提供更有价值的帮助
+            function showMessage(message, type = 'info') {
+                // 创建消息元素
+                let messageElement = document.getElementById('hint-message');
+                if (!messageElement) {
+                    messageElement = document.createElement('div');
+                    messageElement.id = 'hint-message';
+                    messageElement.style.position = 'fixed';
+                    messageElement.style.top = '50%';
+                    messageElement.style.left = '50%';
+                    messageElement.style.transform = 'translate(-50%, -50%)';
+                    messageElement.style.color = 'white';
+                    messageElement.style.padding = '15px 30px';
+                    messageElement.style.borderRadius = '25px';
+                    messageElement.style.fontSize = '18px';
+                    messageElement.style.zIndex = '1000';
+                    messageElement.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+                    messageElement.style.textAlign = 'center';
+                    messageElement.style.maxWidth = '80%';
+                    document.body.appendChild(messageElement);
+                }
+                
+                // 根据消息类型设置不同背景色
+                if (type === 'info') {
+                    messageElement.style.backgroundColor = 'rgba(67, 206, 162, 0.9)';
+                } else if (type === 'tip') {
+                    messageElement.style.backgroundColor = 'rgba(59, 130, 246, 0.9)';
+                } else if (type === 'help') {
+                    messageElement.style.backgroundColor = 'rgba(168, 85, 247, 0.9)';
+                }
+                
+                messageElement.textContent = message;
+                messageElement.style.opacity = '1';
+                
+                // 3秒后隐藏消息
+                setTimeout(() => {
+                    messageElement.style.transition = 'opacity 0.5s';
+                    messageElement.style.opacity = '0';
+                }, 3000);
+            }
+            
+            // 检查两张卡片是否可以连接
+            function canConnect(card1, card2) {
+                // 简单实现：这里我们假设所有同类型的卡片都可以连接
+                // 在实际游戏中，这里应该实现更复杂的连线算法
+                return card1.type === card2.type;
+            }
+            
+            // 高亮显示提示 - 增强版高亮效果
+            function highlightHint(card1, card2) {
+                const cardElement1 = document.querySelector(`.card[data-id="${card1.id}"]`);
+                const cardElement2 = document.querySelector(`.card[data-id="${card2.id}"]`);
+                
+                // 移除之前的高亮
+                document.querySelectorAll('.card.highlighted').forEach(card => {
+                    card.classList.remove('highlighted');
+                    card.style.boxShadow = '';
+                });
+                
+                // 添加高亮类和动画效果
+                cardElement1.classList.add('highlighted');
+                cardElement2.classList.add('highlighted');
+                
+                // 创建更明显的高亮效果
+                cardElement1.style.boxShadow = '0 0 30px rgba(67, 206, 162, 1), 0 0 15px rgba(67, 206, 162, 0.8)';
+                cardElement2.style.boxShadow = '0 0 30px rgba(67, 206, 162, 1), 0 0 15px rgba(67, 206, 162, 0.8)';
+                
+                // 添加脉冲动画
+                cardElement1.style.animation = 'pulse 2s infinite';
+                cardElement2.style.animation = 'pulse 2s infinite';
+                
+                // 添加CSS动画
+                if (!document.getElementById('highlight-animation')) {
+                    const style = document.createElement('style');
+                    style.id = 'highlight-animation';
+                    style.textContent = `
+                        @keyframes pulse {
+                            0% { transform: scale(1); }
+                            50% { transform: scale(1.05); }
+                            100% { transform: scale(1); }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+                
+                // 3秒后移除高亮
+                setTimeout(() => {
+                    cardElement1.style.boxShadow = '';
+                    cardElement2.style.boxShadow = '';
+                    cardElement1.style.animation = '';
+                    cardElement2.style.animation = '';
+                }, 3000);
+            }
+            
+            // 绑定事件监听器
+            function bindEvents() {
+                startButton.addEventListener('click', startGame);
+                restartButton.addEventListener('click', restartGame);
+                hintButton.addEventListener('click', showHint);
+                helpButton.addEventListener('click', () => {
+                    helpModal.style.display = 'flex';
+                });
+                closeHelpButton.addEventListener('click', () => {
+                    helpModal.style.display = 'none';
+                });
+                playAgainButton.addEventListener('click', () => {
+                    successModal.style.display = 'none';
+                    startGame();
+                });
+                
+                // 点击模态框背景关闭模态框
+                successModal.addEventListener('click', (e) => {
+                    if (e.target === successModal) {
+                        successModal.style.display = 'none';
+                    }
+                });
+                
+                helpModal.addEventListener('click', (e) => {
+                    if (e.target === helpModal) {
+                        helpModal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // 重新开始游戏
+            function restartGame() {
+                // 先重置游戏状态
+                resetGame();
+                // 然后立即开始新游戏
+                startGame();
+            }
+            
+            // 初始化游戏
+            function init() {
+                bindEvents();
+                renderGameBoard();
+            }
+            
+            // 启动游戏
+            init();
+        });
+    </script>
+</body>
+</html>

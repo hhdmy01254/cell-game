@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞泡泡堂 - 增强版</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #1a1a2e;
+            background-image: radial-gradient(circle at 20% 30%, rgba(66, 153, 225, 0.1) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 70%, rgba(238, 67, 111, 0.1) 0%, transparent 50%);
+        }
+        #game-container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2), 0 0 15px rgba(66, 153, 225, 0.3);
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        canvas {
+            border: 3px solid #34495e;
+            background-color: #e0f7fa;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        button:hover {
+            background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .status {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #555;
+            font-weight: bold;
+        }
+        .instructions {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+            text-align: left;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .info-label {
+            color: #7f8c8d;
+            font-weight: normal;
+        }
+        .power-up-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>细胞泡泡堂 - 增强版</h1>
+        <canvas id="game-canvas" width="600" height="450"></canvas>
+        <div class="game-info">
+            <div class="info-item">
+                <span class="info-label">分数:</span>
+                <span id="score">0</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">生命:</span>
+                <span id="lives">3</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">等级:</span>
+                <span id="level">1</span>
+            </div>
+        </div>
+        <div class="controls">
+            <button id="start-button">开始游戏</button>
+            <button id="pause-button">暂停</button>
+            <button id="restart-button">重新开始</button>
+        </div>
+        <div class="instructions">
+            <p><strong>操作说明：</strong></p>
+            <p>WASD键或方向键 - 移动</p>
+            <p>空格键 - 放置炸弹</p>
+            <p>P键 - 暂停/继续</p>
+            <p><strong>游戏特色：</strong></p>
+            <p>💣 炸弹可以摧毁彩色障碍物</p>
+            <p>⭐ 收集道具可以获得特殊能力</p>
+            <p>🏆 消灭所有敌人进入下一关</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 确保所有DOM元素都已加载
+            console.log('DOM已完全加载');
+            
+            // 游戏配置
+            const config = {
+                gridSize: 25,
+                mapWidth: 24,
+                mapHeight: 18,
+                playerSpeed: 4,
+                bombRange: 3,
+                bombTimer: 2500,
+                enemySpeed: 2,
+                powerUpChance: 0.3,
+                lives: 3
+            };
+            
+            // 获取DOM元素
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            const startButton = document.getElementById('start-button');
+            const pauseButton = document.getElementById('pause-button');
+            const restartButton = document.getElementById('restart-button');
+            const scoreElement = document.getElementById('score');
+            const livesElement = document.getElementById('lives');
+            const levelElement = document.getElementById('level');
+            
+            // 游戏状态
+            let isRunning = false;
+            let isPaused = false;
+            let score = 0;
+            let lives = config.lives;
+            let level = 1;
+            let animationId = null;
+            let powerUpEffect = null;
+            let powerUpEndTime = 0;
+            
+            // 玩家信息
+            const player = {
+                x: 50,
+                y: 50,
+                size: config.gridSize / 2,
+                speed: config.playerSpeed,
+                bombs: 0,
+                maxBombs: 2,
+                bombRange: config.bombRange,
+                powerUp: null
+            };
+            
+            // 游戏实体
+            const bombs = [];
+            const explosions = [];
+            const enemies = [];
+            const walls = [];
+            const destructibleWalls = [];
+            const powerUps = [];
+            
+            // 键盘状态
+            const keys = {};
+            
+            // 道具类型
+            const powerUpTypes = {
+                EXTRA_BOMB: { name: '多一个炸弹', color: '#FFD700', effect: 'extraBomb' },
+                INCREASE_RANGE: { name: '增加爆炸范围', color: '#FF6347', effect: 'increaseRange' },
+                SPEED_BOOST: { name: '速度提升', color: '#32CD32', effect: 'speedBoost' },
+                INVINCIBILITY: { name: '暂时无敌', color: '#9370DB', effect: 'invincibility' }
+            };
+            
+            // 初始化墙壁
+            function initWalls() {
+                walls.length = 0;
+                destructibleWalls.length = 0;
+                
+                // 创建外围墙壁
+                for (let i = 0; i < config.mapWidth; i++) {
+                    walls.push({x: i * config.gridSize, y: 0, width: config.gridSize, height: config.gridSize});
+                    walls.push({x: i * config.gridSize, y: (config.mapHeight - 1) * config.gridSize, width: config.gridSize, height: config.gridSize});
+                }
+                for (let j = 0; j < config.mapHeight; j++) {
+                    walls.push({x: 0, y: j * config.gridSize, width: config.gridSize, height: config.gridSize});
+                    walls.push({x: (config.mapWidth - 1) * config.gridSize, y: j * config.gridSize, width: config.gridSize, height: config.gridSize});
+                }
+                
+                // 创建内部不可破坏的墙壁
+                for (let i = 4; i < config.mapWidth - 4; i += 4) {
+                    for (let j = 4; j < config.mapHeight - 4; j += 4) {
+                        walls.push({x: i * config.gridSize, y: j * config.gridSize, width: config.gridSize, height: config.gridSize});
+                    }
+                }
+                
+                // 创建可破坏的墙壁
+                for (let i = 1; i < config.mapWidth - 1; i++) {
+                    for (let j = 1; j < config.mapHeight - 1; j++) {
+                        // 避免在玩家初始位置和敌人出生点放置墙壁
+                        if ((i === 2 && j === 2) || (i === 2 && j === 3) || (i === 3 && j === 2)) continue;
+                        
+                        // 检查是否与不可破坏的墙壁重叠
+                        let isOverlap = false;
+                        for (const wall of walls) {
+                            if (wall.x === i * config.gridSize && wall.y === j * config.gridSize) {
+                                isOverlap = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!isOverlap && Math.random() < 0.6) {
+                            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57'];
+                            destructibleWalls.push({
+                                x: i * config.gridSize,
+                                y: j * config.gridSize,
+                                width: config.gridSize,
+                                height: config.gridSize,
+                                color: colors[Math.floor(Math.random() * colors.length)]
+                            });
+                        }
+                    }
+                }
+            }
+            
+            // 初始化敌人
+            function initEnemies() {
+                enemies.length = 0;
+                const enemyCount = 5 + level * 2; // 随关卡增加敌人数量
+                
+                // 根据关卡生成不同类型的敌人
+                for (let i = 0; i < enemyCount; i++) {
+                    let enemyType = Math.random();
+                    let speed = config.enemySpeed;
+                    let color = '#f44336';
+                    
+                    if (enemyType > 0.7 && level > 2) {
+                        // 快速敌人
+                        speed = config.enemySpeed * 1.5;
+                        color = '#e91e63';
+                    } else if (enemyType > 0.3 && level > 1) {
+                        // 普通敌人
+                        speed = config.enemySpeed;
+                        color = '#f44336';
+                    } else {
+                        // 慢速但血量高的敌人
+                        speed = config.enemySpeed * 0.7;
+                        color = '#d32f2f';
+                    }
+                    
+                    // 在地图四周生成敌人
+                    let x, y;
+                    do {
+                        // 确保敌人不会生成在玩家初始位置附近
+                        x = config.gridSize * (1 + Math.random() * (config.mapWidth - 2));
+                        y = config.gridSize * (1 + Math.random() * (config.mapHeight - 2));
+                    } while (Math.abs(x - 50) < config.gridSize * 4 && Math.abs(y - 50) < config.gridSize * 4);
+                    
+                    enemies.push({
+                        x: x,
+                        y: y,
+                        size: config.gridSize / 2 - 2,
+                        speed: speed,
+                        direction: Math.random() * Math.PI * 2,
+                        color: color,
+                        chaseTimer: 0,
+                        lastPlayerPos: {x: 0, y: 0}
+                    });
+                }
+            }
+            
+            // 检查碰撞
+            function checkCollision(rect1, rect2) {
+                return rect1.x < rect2.x + rect2.width &&
+                       rect1.x + rect1.size > rect2.x &&
+                       rect1.y < rect2.y + rect2.height &&
+                       rect1.y + rect1.size > rect2.y;
+            }
+            
+            // 检查点是否在网格内且可放置炸弹
+            function canPlaceBomb(x, y) {
+                const gridX = Math.floor(x / config.gridSize);
+                const gridY = Math.floor(y / config.gridSize);
+                
+                // 检查是否在墙壁上
+                for (const wall of walls) {
+                    if (wall.x === gridX * config.gridSize && wall.y === gridY * config.gridSize) {
+                        return false;
+                    }
+                }
+                
+                // 检查是否在可破坏的墙壁上
+                for (const wall of destructibleWalls) {
+                    if (wall.x === gridX * config.gridSize && wall.y === gridY * config.gridSize) {
+                        return false;
+                    }
+                }
+                
+                // 检查是否已经有炸弹
+                for (const bomb of bombs) {
+                    if (bomb.x === gridX * config.gridSize && bomb.y === gridY * config.gridSize) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            }
+            
+            // 创建道具
+            function createPowerUp(x, y) {
+                if (Math.random() < config.powerUpChance) {
+                    const powerUpKeys = Object.keys(powerUpTypes);
+                    const randomType = powerUpKeys[Math.floor(Math.random() * powerUpKeys.length)];
+                    const powerUp = powerUpTypes[randomType];
+                    
+                    powerUps.push({
+                        x: x,
+                        y: y,
+                        size: config.gridSize / 3,
+                        type: powerUp.effect,
+                        color: powerUp.color,
+                        name: powerUp.name
+                    });
+                }
+            }
+            
+            // 应用道具效果
+            function applyPowerUp(powerUp) {
+                switch(powerUp.type) {
+                    case 'extraBomb':
+                        player.maxBombs++;
+                        showPowerUpIndicator(`获得: ${powerUp.name}`);
+                        break;
+                    case 'increaseRange':
+                        player.bombRange++;
+                        showPowerUpIndicator(`获得: ${powerUp.name}`);
+                        break;
+                    case 'speedBoost':
+                        player.speed = config.playerSpeed * 1.5;
+                        powerUpEffect = 'speedBoost';
+                        powerUpEndTime = Date.now() + 10000; // 10秒效果
+                        showPowerUpIndicator(`获得: ${powerUp.name} (10秒)`);
+                        break;
+                    case 'invincibility':
+                        player.invincible = true;
+                        powerUpEffect = 'invincibility';
+                        powerUpEndTime = Date.now() + 5000; // 5秒无敌
+                        showPowerUpIndicator(`获得: ${powerUp.name} (5秒)`);
+                        break;
+                }
+            }
+            
+            // 显示道具获得提示
+            function showPowerUpIndicator(text) {
+                const indicator = document.createElement('div');
+                indicator.className = 'power-up-indicator';
+                indicator.textContent = text;
+                document.body.appendChild(indicator);
+                
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                    indicator.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => {
+                        document.body.removeChild(indicator);
+                    }, 500);
+                }, 2000);
+            }
+            
+            // 检查并移除过期的道具效果
+            function checkPowerUpEffects() {
+                if (powerUpEffect && Date.now() > powerUpEndTime) {
+                    switch(powerUpEffect) {
+                        case 'speedBoost':
+                            player.speed = config.playerSpeed;
+                            break;
+                        case 'invincibility':
+                            player.invincible = false;
+                            break;
+                    }
+                    powerUpEffect = null;
+                }
+            }
+            
+            // 放置炸弹
+            function placeBomb() {
+                if (player.bombs >= player.maxBombs) return;
+                
+                // 计算网格位置
+                const gridX = Math.floor(player.x / config.gridSize) * config.gridSize;
+                const gridY = Math.floor(player.y / config.gridSize) * config.gridSize;
+                
+                // 检查是否可以放置炸弹
+                if (!canPlaceBomb(player.x, player.y)) return;
+                
+                bombs.push({
+                    x: gridX,
+                    y: gridY,
+                    size: config.gridSize / 2,
+                    placedAt: Date.now(),
+                    range: player.bombRange
+                });
+                
+                player.bombs++;
+            }
+            
+            // 敌人AI - 追踪玩家
+            function updateEnemyAI(enemy) {
+                // 定期更新追逐目标
+                enemy.chaseTimer--;
+                if (enemy.chaseTimer <= 0) {
+                    // 随机决定是否改变方向或追逐玩家
+                    if (Math.random() < 0.7) { // 70%的概率追逐玩家
+                        const dx = player.x - enemy.x;
+                        const dy = player.y - enemy.y;
+                        enemy.direction = Math.atan2(dy, dx);
+                    } else {
+                        // 30%的概率随机改变方向
+                        enemy.direction += (Math.random() - 0.5) * Math.PI * 0.5;
+                    }
+                    enemy.chaseTimer = 60; // 60帧后再次更新
+                }
+            }
+            
+            // 更新游戏状态
+            function update() {
+                if (!isRunning || isPaused) return;
+                
+                // 检查并移除过期的道具效果
+                checkPowerUpEffects();
+                
+                // 移动玩家
+                let newX = player.x;
+                let newY = player.y;
+                
+                if (keys['ArrowUp'] || keys['w'] || keys['W']) newY -= player.speed;
+                if (keys['ArrowDown'] || keys['s'] || keys['S']) newY += player.speed;
+                if (keys['ArrowLeft'] || keys['a'] || keys['A']) newX -= player.speed;
+                if (keys['ArrowRight'] || keys['d'] || keys['D']) newX += player.speed;
+                
+                // 边界检查
+                if (newX < player.size) newX = player.size;
+                if (newX > canvas.width - player.size) newX = canvas.width - player.size;
+                if (newY < player.size) newY = player.size;
+                if (newY > canvas.height - player.size) newY = canvas.height - player.size;
+                
+                // 检查墙壁碰撞
+                let canMoveX = true;
+                let canMoveY = true;
+                
+                const testPlayerX = {x: newX, y: player.y, size: player.size};
+                const testPlayerY = {x: player.x, y: newY, size: player.size};
+                
+                // 检查不可破坏的墙壁
+                for (const wall of walls) {
+                    if (checkCollision(testPlayerX, wall)) {
+                        canMoveX = false;
+                    }
+                    if (checkCollision(testPlayerY, wall)) {
+                        canMoveY = false;
+                    }
+                }
+                
+                // 检查可破坏的墙壁
+                for (const wall of destructibleWalls) {
+                    if (checkCollision(testPlayerX, wall)) {
+                        canMoveX = false;
+                    }
+                    if (checkCollision(testPlayerY, wall)) {
+                        canMoveY = false;
+                    }
+                }
+                
+                // 检查炸弹碰撞 - 玩家不能穿过炸弹
+                for (const bomb of bombs) {
+                    const bombRect = {x: bomb.x, y: bomb.y, width: config.gridSize, height: config.gridSize};
+                    if (checkCollision(testPlayerX, bombRect)) {
+                        canMoveX = false;
+                    }
+                    if (checkCollision(testPlayerY, bombRect)) {
+                        canMoveY = false;
+                    }
+                }
+                
+                if (canMoveX) player.x = newX;
+                if (canMoveY) player.y = newY;
+                
+                // 更新炸弹
+                const now = Date.now();
+                for (let i = bombs.length - 1; i >= 0; i--) {
+                    const bomb = bombs[i];
+                    
+                    if (now - bomb.placedAt > config.bombTimer) {
+                        // 炸弹爆炸
+                        createExplosion(bomb.x + bomb.size, bomb.y + bomb.size, bomb.range);
+                        bombs.splice(i, 1);
+                        player.bombs--;
+                        score += 10;
+                        scoreElement.textContent = score;
+                    }
+                }
+                
+                // 更新爆炸
+                for (let i = explosions.length - 1; i >= 0; i--) {
+                    const explosion = explosions[i];
+                    
+                    if (now - explosion.createdAt > 500) {
+                        explosions.splice(i, 1);
+                    }
+                }
+                
+                // 更新敌人
+                for (const enemy of enemies) {
+                    // 更新敌人AI - 追踪玩家
+                    updateEnemyAI(enemy);
+                    
+                    // 保存当前位置用于碰撞检测
+                    const prevX = enemy.x;
+                    const prevY = enemy.y;
+                    
+                    // 移动敌人
+                    enemy.x += Math.cos(enemy.direction) * enemy.speed;
+                    enemy.y += Math.sin(enemy.direction) * enemy.speed;
+                    
+                    // 边界检查
+                    if (enemy.x < enemy.size) enemy.x = enemy.size;
+                    if (enemy.x > canvas.width - enemy.size) enemy.x = canvas.width - enemy.size;
+                    if (enemy.y < enemy.size) enemy.y = enemy.size;
+                    if (enemy.y > canvas.height - enemy.size) enemy.y = canvas.height - enemy.size;
+                    
+                    // 墙壁碰撞检测与处理
+                    const enemyRect = {x: enemy.x, y: enemy.y, size: enemy.size};
+                    let collided = false;
+                    
+                    for (const wall of walls.concat(destructibleWalls)) {
+                        if (checkCollision(enemyRect, wall)) {
+                            // 敌人碰到墙壁，回到原来的位置并改变方向
+                            enemy.x = prevX;
+                            enemy.y = prevY;
+                            enemy.direction += Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 0.5;
+                            collided = true;
+                            break;
+                        }
+                    }
+                    
+                    // 炸弹碰撞检测与处理
+                    if (!collided) {
+                        for (const bomb of bombs) {
+                            const bombRect = {x: bomb.x, y: bomb.y, width: config.gridSize, height: config.gridSize};
+                            if (checkCollision(enemyRect, bombRect)) {
+                                // 敌人碰到炸弹，回到原来的位置并改变方向
+                                enemy.x = prevX;
+                                enemy.y = prevY;
+                                enemy.direction += Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 0.5;
+                                collided = true;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // 检查敌人与爆炸的碰撞
+                    for (const explosion of explosions) {
+                        const dx = enemy.x - explosion.x;
+                        const dy = enemy.y - explosion.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < explosion.radius + enemy.size) {
+                            // 敌人被消灭
+                            const index = enemies.indexOf(enemy);
+                            if (index > -1) {
+                                enemies.splice(index, 1);
+                                score += 50 + level * 10; // 随关卡增加分数
+                                scoreElement.textContent = score;
+                                
+                                // 有几率生成道具
+                                createPowerUp(enemy.x, enemy.y);
+                            }
+                        }
+                    }
+                    
+                    // 检查玩家与敌人的碰撞
+                    const dx = player.x - enemy.x;
+                    const dy = player.y - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.size + enemy.size && !player.invincible) {
+                        // 玩家被击中
+                        lives--;
+                        livesElement.textContent = lives;
+                        
+                        if (lives <= 0) {
+                            gameOver();
+                        } else {
+                            // 玩家失去一条命，但游戏继续
+                            resetPlayerPosition();
+                            // 给玩家短暂的无敌时间
+                            player.invincible = true;
+                            powerUpEffect = 'invincibility';
+                            powerUpEndTime = Date.now() + 2000; // 2秒无敌
+                        }
+                    }
+                }
+                
+                // 更新道具
+                for (let i = powerUps.length - 1; i >= 0; i--) {
+                    const powerUp = powerUps[i];
+                    
+                    // 检查玩家是否拾取道具
+                    const dx = player.x - powerUp.x;
+                    const dy = player.y - powerUp.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.size + powerUp.size) {
+                        // 应用道具效果
+                        applyPowerUp(powerUp);
+                        powerUps.splice(i, 1);
+                    }
+                }
+                
+                // 检查胜利条件
+                if (enemies.length === 0) {
+                    levelComplete();
+                }
+            }
+            
+            // 创建爆炸
+            function createExplosion(x, y, range) {
+                explosions.push({
+                    x: x,
+                    y: y,
+                    radius: range * config.gridSize,
+                    createdAt: Date.now()
+                });
+                
+                // 检查玩家是否在爆炸范围内且不是无敌状态
+                if (!player.invincible) {
+                    const dx = player.x - x;
+                    const dy = player.y - y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < range * config.gridSize + player.size) {
+                        // 玩家被爆炸击中
+                        lives--;
+                        livesElement.textContent = lives;
+                        
+                        if (lives <= 0) {
+                            setTimeout(gameOver, 100); // 延迟游戏结束，让玩家看到爆炸效果
+                        } else {
+                            // 玩家失去一条命，但游戏继续
+                            resetPlayerPosition();
+                            // 给玩家短暂的无敌时间
+                            player.invincible = true;
+                            powerUpEffect = 'invincibility';
+                            powerUpEndTime = Date.now() + 2000; // 2秒无敌
+                        }
+                    }
+                }
+                
+                // 检查并破坏可破坏的墙壁
+                for (let i = destructibleWalls.length - 1; i >= 0; i--) {
+                    const wall = destructibleWalls[i];
+                    const dx = wall.x + wall.width / 2 - x;
+                    const dy = wall.y + wall.height / 2 - y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < range * config.gridSize) {
+                        // 墙壁被破坏
+                        destructibleWalls.splice(i, 1);
+                        
+                        // 有几率生成道具
+                        createPowerUp(wall.x + wall.width / 2, wall.y + wall.height / 2);
+                    }
+                }
+            }
+            
+            // 渲染游戏
+            function render() {
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 绘制背景网格（细胞样式）
+                ctx.strokeStyle = 'rgba(100, 149, 237, 0.1)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x <= canvas.width; x += config.gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y <= canvas.height; y += config.gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+                
+                // 绘制不可破坏的墙壁
+                ctx.fillStyle = '#2c3e50';
+                for (const wall of walls) {
+                    ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+                    // 墙壁边框
+                    ctx.strokeStyle = '#34495e';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
+                }
+                
+                // 绘制可破坏的墙壁
+                for (const wall of destructibleWalls) {
+                    ctx.fillStyle = wall.color;
+                    ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+                    // 墙壁边框
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
+                    
+                    // 添加细胞纹理效果
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                    ctx.beginPath();
+                    ctx.arc(wall.x + wall.width / 2, wall.y + wall.height / 2, wall.width / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // 绘制炸弹
+                for (const bomb of bombs) {
+                    const timeLeft = Math.max(0, (config.bombTimer - (Date.now() - bomb.placedAt)) / 1000);
+                    
+                    // 炸弹闪烁效果
+                    let bombColor = '#ff9800';
+                    if (timeLeft < 1) {
+                        bombColor = Math.floor(Date.now() / 100) % 2 === 0 ? '#ff5722' : '#ff9800';
+                    }
+                    
+                    ctx.fillStyle = bombColor;
+                    ctx.beginPath();
+                    ctx.arc(bomb.x + bomb.size, bomb.y + bomb.size, bomb.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 炸弹边框
+                    ctx.strokeStyle = '#e65100';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(bomb.x + bomb.size, bomb.y + bomb.size, bomb.size, 0, Math.PI * 2);
+                    ctx.stroke();
+                    
+                    // 绘制倒计时指示器
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(Math.ceil(timeLeft).toString(), bomb.x + bomb.size, bomb.y + bomb.size + 4);
+                }
+                
+                // 绘制爆炸（带动画效果）
+                for (const explosion of explosions) {
+                    const alpha = 1 - (Date.now() - explosion.createdAt) / 500;
+                    const pulse = 1 + Math.sin(Date.now() / 50) * 0.1; // 爆炸脉冲效果
+                    
+                    // 爆炸外圈
+                    ctx.fillStyle = `rgba(255, 152, 0, ${alpha * 0.6})`;
+                    ctx.beginPath();
+                    ctx.arc(explosion.x, explosion.y, explosion.radius * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 爆炸内圈
+                    ctx.fillStyle = `rgba(255, 87, 34, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(explosion.x, explosion.y, explosion.radius * 0.7 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 爆炸中心
+                    ctx.fillStyle = `rgba(255, 235, 59, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(explosion.x, explosion.y, explosion.radius * 0.3 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // 绘制道具
+                for (const powerUp of powerUps) {
+                    // 道具动画效果
+                    const bounce = 1 + Math.sin(Date.now() / 200) * 0.1;
+                    
+                    // 道具背景
+                    ctx.fillStyle = powerUp.color;
+                    ctx.beginPath();
+                    ctx.arc(powerUp.x, powerUp.y, powerUp.size * bounce, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 道具边框
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(powerUp.x, powerUp.y, powerUp.size * bounce, 0, Math.PI * 2);
+                    ctx.stroke();
+                    
+                    // 道具图标（简单表示）
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    let icon = '?';
+                    if (powerUp.type === 'extraBomb') icon = '💣';
+                    else if (powerUp.type === 'increaseRange') icon = '🔥';
+                    else if (powerUp.type === 'speedBoost') icon = '⚡';
+                    else if (powerUp.type === 'invincibility') icon = '⭐';
+                    
+                    ctx.fillText(icon, powerUp.x, powerUp.y);
+                }
+                
+                // 绘制敌人
+                for (const enemy of enemies) {
+                    // 敌人呼吸动画效果
+                    const pulse = 1 + Math.sin(Date.now() / 500) * 0.05;
+                    
+                    // 敌人主体
+                    ctx.fillStyle = enemy.color;
+                    ctx.beginPath();
+                    ctx.arc(enemy.x, enemy.y, enemy.size * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 敌人边框
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(enemy.x, enemy.y, enemy.size * pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                    
+                    // 敌人眼睛（简单表示）
+                    ctx.fillStyle = '#fff';
+                    const eyeSize = enemy.size * 0.2;
+                    const eyeOffset = enemy.size * 0.5;
+                    const eyeAngle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+                    
+                    ctx.beginPath();
+                    ctx.arc(
+                        enemy.x + Math.cos(eyeAngle - 0.3) * eyeOffset,
+                        enemy.y + Math.sin(eyeAngle - 0.3) * eyeOffset,
+                        eyeSize,
+                        0, Math.PI * 2
+                    );
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(
+                        enemy.x + Math.cos(eyeAngle + 0.3) * eyeOffset,
+                        enemy.y + Math.sin(eyeAngle + 0.3) * eyeOffset,
+                        eyeSize,
+                        0, Math.PI * 2
+                    );
+                    ctx.fill();
+                }
+                
+                // 绘制玩家
+                // 玩家呼吸动画效果
+                const pulse = 1 + Math.sin(Date.now() / 300) * 0.03;
+                
+                // 如果玩家无敌，添加闪烁效果
+                if (player.invincible) {
+                    if (Math.floor(Date.now() / 100) % 2 === 0) {
+                        ctx.fillStyle = '#2196F3';
+                    } else {
+                        ctx.fillStyle = '#90CAF9';
+                    }
+                } else {
+                    ctx.fillStyle = '#2196F3';
+                }
+                
+                // 玩家主体
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 玩家边框
+                ctx.strokeStyle = '#1565C0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size * pulse, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // 玩家眼睛（简单表示）
+                ctx.fillStyle = '#fff';
+                const eyeSize = player.size * 0.2;
+                const eyeOffset = player.size * 0.5;
+                
+                // 根据移动方向调整眼睛位置
+                let eyeAngle = 0;
+                if (keys['ArrowUp'] || keys['w'] || keys['W']) eyeAngle = Math.PI * 1.5;
+                else if (keys['ArrowDown'] || keys['s'] || keys['S']) eyeAngle = Math.PI * 0.5;
+                else if (keys['ArrowLeft'] || keys['a'] || keys['A']) eyeAngle = Math.PI;
+                else if (keys['ArrowRight'] || keys['d'] || keys['D']) eyeAngle = 0;
+                
+                ctx.beginPath();
+                ctx.arc(
+                    player.x + Math.cos(eyeAngle - 0.3) * eyeOffset,
+                    player.y + Math.sin(eyeAngle - 0.3) * eyeOffset,
+                    eyeSize,
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(
+                    player.x + Math.cos(eyeAngle + 0.3) * eyeOffset,
+                    player.y + Math.sin(eyeAngle + 0.3) * eyeOffset,
+                    eyeSize,
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+            
+            // 游戏主循环
+            function gameLoop() {
+                update();
+                render();
+                
+                if (isRunning) {
+                    animationId = requestAnimationFrame(gameLoop);
+                }
+            }
+            
+            // 开始游戏
+            function startGame() {
+                if (!isRunning) {
+                    isRunning = true;
+                    isPaused = false;
+                    gameLoop();
+                    console.log('游戏已开始');
+                }
+            }
+            
+            // 暂停/继续游戏
+            function togglePause() {
+                if (isRunning) {
+                    isPaused = !isPaused;
+                    if (!isPaused) {
+                        gameLoop();
+                    }
+                    console.log(isPaused ? '游戏已暂停' : '游戏已继续');
+                }
+            }
+            
+            // 重置玩家位置
+            function resetPlayerPosition() {
+                player.x = 50;
+                player.y = 50;
+                player.bombs = 0;
+                
+                // 清空炸弹
+                bombs.length = 0;
+                explosions.length = 0;
+            }
+            
+            // 重置游戏
+            function resetGame() {
+                isRunning = false;
+                isPaused = false;
+                score = 0;
+                lives = config.lives;
+                level = 1;
+                player.bombRange = config.bombRange;
+                player.maxBombs = 2;
+                player.speed = config.playerSpeed;
+                player.invincible = false;
+                powerUpEffect = null;
+                
+                scoreElement.textContent = score;
+                livesElement.textContent = lives;
+                levelElement.textContent = level;
+                
+                // 重置玩家位置
+                resetPlayerPosition();
+                
+                // 清空实体
+                powerUps.length = 0;
+                
+                // 重新初始化游戏元素
+                initWalls();
+                initEnemies();
+                
+                // 取消动画帧
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                
+                // 渲染初始状态
+                render();
+                console.log('游戏已重置');
+            }
+            
+            // 游戏结束
+            function gameOver() {
+                isRunning = false;
+                
+                // 显示游戏结束信息
+                setTimeout(() => {
+                    if (confirm(`游戏结束！你的最终分数是 ${score} 分。要重新开始吗？`)) {
+                        resetGame();
+                    }
+                }, 500);
+                
+                console.log('游戏结束');
+            }
+            
+            // 关卡完成
+            function levelComplete() {
+                isRunning = false;
+                
+                // 显示关卡完成信息
+                setTimeout(() => {
+                    level++;
+                    levelElement.textContent = level;
+                    
+                    // 增加下一关的难度
+                    config.enemySpeed = Math.min(config.enemySpeed * 1.1, 3.5); // 最大速度限制
+                    
+                    // 重新初始化游戏元素，但保留玩家的能力升级
+                    initWalls();
+                    initEnemies();
+                    
+                    // 重置玩家位置
+                    resetPlayerPosition();
+                    
+                    // 继续游戏
+                    isRunning = true;
+                    gameLoop();
+                }, 1000);
+                
+                console.log('关卡完成，进入下一关');
+            }
+            
+            // 绑定事件监听器
+            function bindEvents() {
+                if (startButton) {
+                    startButton.addEventListener('click', startGame);
+                }
+                
+                if (pauseButton) {
+                    pauseButton.addEventListener('click', togglePause);
+                }
+                
+                if (restartButton) {
+                    restartButton.addEventListener('click', resetGame);
+                }
+                
+                // 键盘控制
+                window.addEventListener('keydown', function(e) {
+                    keys[e.key] = true;
+                    
+                    // 空格键放置炸弹
+                    if (e.code === 'Space' && isRunning && !isPaused) {
+                        e.preventDefault();
+                        placeBomb();
+                    }
+                    
+                    // P键暂停
+                    if (e.key === 'p' || e.key === 'P') {
+                        togglePause();
+                    }
+                    
+                    // R键重新开始
+                    if (e.key === 'r' || e.key === 'R') {
+                        resetGame();
+                    }
+                });
+                
+                window.addEventListener('keyup', function(e) {
+                    keys[e.key] = false;
+                });
+            }
+            
+            // 初始化游戏
+            function initGame() {
+                initWalls();
+                initEnemies();
+                bindEvents();
+                
+                // 初始化游戏状态显示
+                scoreElement.textContent = score;
+                livesElement.textContent = lives;
+                levelElement.textContent = level;
+                
+                render();
+                console.log('游戏初始化完成');
+            }
+            
+            // 启动游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>

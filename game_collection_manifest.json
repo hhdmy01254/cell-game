@@ -1,0 +1,38 @@
+{
+  "name": "细胞王国游戏合集",
+  "short_name": "细胞游戏",
+  "start_url": "game_collection.html",
+  "display": "standalone",
+  "background_color": "#5e35b1",
+  "theme_color": "#7e57c2",
+  "description": "我们精心打造了多款寓教于乐的细胞科学游戏，让您在游戏中探索生物学奥秘，提升科学素养！",
+  "icons": [
+    {
+      "src": "app_icon.svg",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "app_icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "scope": "/",
+  "orientation": "any",
+  "categories": [
+    "education",
+    "games",
+    "entertainment",
+    "health"
+  ],
+  "lang": "zh-CN",
+  "dir": "ltr"
+}

@@ -1,0 +1,922 @@
+/* 细胞教育游戏样式文件 */
+
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #ffffff;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* 游戏容器 */
+.game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* 屏幕通用样式 */
+.screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(100%);
+}
+
+/* 启动界面样式 */
+.game-title {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(57, 255, 20, 0.7), 0 0 40px rgba(57, 255, 20, 0.5);
+    color: #39ff14;
+    font-weight: bold;
+}
+
+.subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: #8aff6b;
+    letter-spacing: 3px;
+}
+
+.game-description {
+    max-width: 600px;
+    text-align: center;
+    margin-bottom: 2rem;
+    line-height: 1.8;
+    color: #e0e0e0;
+}
+
+.difficulty-selection {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 2rem;
+}
+
+.difficulty-btn {
+    padding: 12px 24px;
+    border: 2px solid #39ff14;
+    background: transparent;
+    color: #39ff14;
+    font-size: 1rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.difficulty-btn:hover {
+    background: rgba(57, 255, 20, 0.2);
+    transform: translateY(-2px);
+}
+
+.difficulty-btn.active {
+    background: #39ff14;
+    color: #1a1a2e;
+    font-weight: bold;
+    box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+}
+
+.start-button {
+    padding: 15px 40px;
+    border: none;
+    background: linear-gradient(45deg, #39ff14, #00cc66);
+    color: #1a1a2e;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 35px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 15px rgba(57, 255, 20, 0.4);
+}
+
+.start-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(57, 255, 20, 0.6);
+}
+
+/* 游戏主界面样式 */
+.game-header {
+    width: 100%;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(26, 26, 46, 0.8);
+    border-bottom: 2px solid #39ff14;
+    backdrop-filter: blur(10px);
+}
+
+.game-info {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-label {
+    color: #b0b0b0;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.info-value {
+    color: #39ff14;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.score {
+    color: #ffcc00;
+    text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+}
+
+.progress-bar {
+    width: 100px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-level {
+    height: 100%;
+    background: linear-gradient(90deg, #39ff14, #00cc66);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.game-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.control-btn {
+    padding: 8px 15px;
+    border: 1px solid #39ff14;
+    background: rgba(57, 255, 20, 0.1);
+    color: #39ff14;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+}
+
+.control-btn:hover {
+    background: rgba(57, 255, 20, 0.3);
+    transform: translateY(-1px);
+}
+
+.control-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.control-icon {
+    font-size: 1.1rem;
+}
+
+/* 主要游戏区域 */
+.main-game-area {
+    flex: 1;
+    display: flex;
+    width: 100%;
+    padding: 2rem;
+    gap: 2rem;
+    overflow: hidden;
+}
+
+/* 细胞模型容器 */
+.cell-model-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 500px;
+}
+
+.cell-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(26, 26, 46, 0.8) 0%, rgba(22, 33, 62, 0.9) 100%);
+    border-radius: 20px;
+    z-index: 0;
+    border: 2px solid #39ff14;
+    overflow: hidden;
+}
+
+/* 细胞模型样式 */
+.cell-model {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 3px solid #39ff14;
+    box-shadow: 0 0 30px rgba(57, 255, 20, 0.3);
+    z-index: 1;
+    transition: all 0.3s ease;
+}
+
+/* 细胞器通用样式 */
+.cell-organelle {
+    position: absolute;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 2;
+}
+
+.cell-organelle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(57, 255, 20, 0.7);
+}
+
+.cell-organelle.interactive::after {
+    content: '点击了解';
+    position: absolute;
+    bottom: -30px;
+    font-size: 0.8rem;
+    color: #39ff14;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+}
+
+.cell-organelle.interactive:hover::after {
+    opacity: 1;
+}
+
+.organelle-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+}
+
+/* 具体细胞器样式 */
+/* 细胞膜 */
+.membrane {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: 3px dashed #39ff14;
+    box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+    border-radius: 50%;
+    animation: pulse 5s infinite ease-in-out;
+}
+
+/* 细胞质 */
+.cytoplasm {
+    width: 90%;
+    height: 90%;
+    top: 5%;
+    left: 5%;
+    background: rgba(57, 255, 20, 0.1);
+    border: none;
+    cursor: default;
+}
+
+/* 细胞核 */
+.nucleus {
+    width: 40%;
+    height: 40%;
+    top: 30%;
+    left: 30%;
+    background: radial-gradient(circle, #00ccff, #0066ff);
+    border: 2px solid #00ccff;
+    box-shadow: 0 0 15px rgba(0, 204, 255, 0.5);
+}
+
+/* 核仁 */
+.sub-organelle {
+    position: absolute;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.nucleolus {
+    width: 30%;
+    height: 30%;
+    top: 35%;
+    left: 35%;
+    background: radial-gradient(circle, #ffcc00, #ff6600);
+    border-radius: 50%;
+}
+
+.nucleolus:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.7);
+}
+
+/* 染色体(DNA) */
+.chromosomes {
+    width: 80%;
+    height: 15%;
+    top: 42%;
+    left: 10%;
+    background: repeating-linear-gradient(45deg, #ff0066, #ff0066 10px, #cc0052 10px, #cc0052 20px);
+    border-radius: 10px;
+    opacity: 0.8;
+}
+
+/* 线粒体 */
+.mitochondria {
+    width: 15%;
+    height: 25%;
+    top: 20%;
+    right: 15%;
+    background: linear-gradient(45deg, #ff6600, #ff3300);
+    border: 1px solid #ff6600;
+    border-radius: 5px;
+    transform: rotate(30deg);
+}
+
+/* 核糖体 */
+.ribosomes {
+    width: 6%;
+    height: 6%;
+    background: #ffcc00;
+    box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+}
+
+.ribosomes:nth-child(1) {
+    top: 60%;
+    left: 20%;
+}
+
+.ribosomes:nth-child(2) {
+    top: 70%;
+    right: 30%;
+}
+
+.ribosomes:nth-child(3) {
+    top: 40%;
+    left: 75%;
+}
+
+/* 内质网 */
+.er {
+    width: 25%;
+    height: 30%;
+    top: 60%;
+    left: 25%;
+    background: rgba(0, 204, 255, 0.2);
+    border: 2px solid #00ccff;
+    border-radius: 10px;
+}
+
+/* 高尔基体 */
+.golgi {
+    width: 20%;
+    height: 15%;
+    bottom: 15%;
+    right: 25%;
+    background: linear-gradient(90deg, #9900ff, #cc33ff);
+    border: 1px solid #9900ff;
+    border-radius: 5px;
+}
+
+/* 中心体 */
+.centrosome {
+    width: 12%;
+    height: 12%;
+    top: 15%;
+    left: 15%;
+    background: radial-gradient(circle, #ff3366, #cc0033);
+    border: 1px solid #ff3366;
+}
+
+/* 溶酶体 */
+.lysosomes {
+    width: 10%;
+    height: 10%;
+    bottom: 20%;
+    left: 15%;
+    background: linear-gradient(135deg, #ff9900, #ff6600);
+    border: 1px solid #ff9900;
+}
+
+/* 学习内容区域 */
+.learning-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 600px;
+}
+
+/* 信息面板 */
+.info-panel {
+    background: rgba(26, 26, 46, 0.8);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 2px solid #39ff14;
+    backdrop-filter: blur(10px);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.panel-title {
+    color: #39ff14;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+}
+
+.panel-content {
+    color: #e0e0e0;
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+.panel-image {
+    width: 100%;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.panel-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.panel-functions {
+    margin-top: 1rem;
+}
+
+.function-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: #b0e0b0;
+}
+
+.function-icon {
+    color: #39ff14;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* 挑战任务面板 */
+.challenge-panel {
+    background: rgba(26, 26, 46, 0.8);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 2px solid #39ff14;
+    backdrop-filter: blur(10px);
+}
+
+.challenge-title {
+    color: #39ff14;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.current-challenge {
+    color: #e0e0e0;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.challenge-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-bar.small {
+    flex: 1;
+    height: 6px;
+}
+
+.progress-text {
+    color: #39ff14;
+    font-size: 0.9rem;
+    min-width: 45px;
+}
+
+/* 知识问答区域 */
+.quiz-area {
+    background: rgba(26, 26, 46, 0.8);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 2px solid #ffcc00;
+    backdrop-filter: blur(10px);
+}
+
+.quiz-title {
+    color: #ffcc00;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.quiz-question {
+    color: #e0e0e0;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    text-align: center;
+    padding: 0.5rem;
+    background: rgba(255, 204, 0, 0.1);
+    border-radius: 8px;
+}
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quiz-option {
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #ffcc00;
+    border-radius: 8px;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.quiz-option:hover {
+    background: rgba(255, 204, 0, 0.2);
+    transform: translateX(5px);
+}
+
+.quiz-option.correct {
+    background: rgba(57, 255, 20, 0.3);
+    border-color: #39ff14;
+    color: #39ff14;
+}
+
+.quiz-option.incorrect {
+    background: rgba(255, 51, 51, 0.3);
+    border-color: #ff3333;
+    color: #ff3333;
+}
+
+.quiz-feedback {
+    margin-top: 1rem;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.quiz-feedback.correct {
+    background: rgba(57, 255, 20, 0.2);
+    color: #39ff14;
+    border: 1px solid #39ff14;
+}
+
+.quiz-feedback.incorrect {
+    background: rgba(255, 51, 51, 0.2);
+    color: #ff3333;
+    border: 1px solid #ff3333;
+}
+
+/* 底部导航 */
+.game-footer {
+    width: 100%;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(26, 26, 46, 0.8);
+    border-top: 2px solid #39ff14;
+    backdrop-filter: blur(10px);
+}
+
+.navigation-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.nav-btn {
+    padding: 8px 15px;
+    border: 1px solid #39ff14;
+    background: rgba(57, 255, 20, 0.1);
+    color: #39ff14;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+}
+
+.nav-btn:hover:not(:disabled) {
+    background: rgba(57, 255, 20, 0.3);
+    transform: translateY(-1px);
+}
+
+.nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.section-indicator {
+    color: #39ff14;
+    font-weight: bold;
+}
+
+.section-title {
+    color: #e0e0e0;
+    font-style: italic;
+}
+
+/* 菜单通用样式 */
+.pause-menu, .help-menu, .complete-menu {
+    background: rgba(26, 26, 46, 0.95);
+    border-radius: 20px;
+    padding: 2rem;
+    border: 3px solid #39ff14;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    backdrop-filter: blur(15px);
+}
+
+.menu-title {
+    color: #39ff14;
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    text-shadow: 0 0 20px rgba(57, 255, 20, 0.5);
+}
+
+.menu-btn {
+    width: 80%;
+    padding: 12px 20px;
+    margin-bottom: 1rem;
+    border: 2px solid #39ff14;
+    background: transparent;
+    color: #39ff14;
+    font-size: 1rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.menu-btn:hover {
+    background: rgba(57, 255, 20, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(57, 255, 20, 0.4);
+}
+
+/* 帮助菜单内容 */
+.help-content {
+    margin-bottom: 2rem;
+    text-align: left;
+    color: #e0e0e0;
+}
+
+.help-section {
+    margin-bottom: 1.5rem;
+}
+
+.help-section h3 {
+    color: #39ff14;
+    margin-bottom: 0.5rem;
+}
+
+.help-section p {
+    margin-bottom: 0.3rem;
+    line-height: 1.6;
+}
+
+/* 统计信息样式 */
+.chapter-stats, .final-stats {
+    margin-bottom: 2rem;
+    color: #e0e0e0;
+}
+
+.chapter-stats p, .final-stats p {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.chapter-stats span, .final-stats span {
+    color: #39ff14;
+    font-weight: bold;
+}
+
+/* 成就徽章 */
+.achievement-badges {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
+.achievement-badge {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #ffcc00, #ff9900);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+    animation: glow 2s infinite alternate;
+}
+
+/* 动画效果 */
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+        border-color: #39ff14;
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(57, 255, 20, 0.5);
+        border-color: #00cc66;
+    }
+}
+
+@keyframes glow {
+    from {
+        box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+    }
+    to {
+        box-shadow: 0 0 30px rgba(255, 204, 0, 0.8);
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .main-game-area {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .cell-model {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .learning-area {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .game-header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+    
+    .game-info {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+    
+    .game-title {
+        font-size: 3rem;
+    }
+    
+    .subtitle {
+        font-size: 1.2rem;
+    }
+    
+    .cell-model {
+        width: 250px;
+        height: 250px;
+    }
+    
+    .organelle-label {
+        font-size: 0.8rem;
+    }
+    
+    .menu-btn {
+        width: 90%;
+    }
+    
+    .game-footer {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-title {
+        font-size: 2.5rem;
+    }
+    
+    .difficulty-selection {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .difficulty-btn {
+        width: 200px;
+    }
+    
+    .cell-model {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .panel-title {
+        font-size: 1.3rem;
+    }
+    
+    .panel-content {
+        font-size: 0.9rem;
+    }
+}
+
+/* 互动指示器 */
+.interaction-indicators {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.hover-indicator {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #39ff14;
+    border-radius: 50%;
+    animation: pulse-fast 1.5s infinite ease-in-out;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@keyframes pulse-fast {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0;
+    }
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超简单命令复制工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .code-block {
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-x: auto;
+            max-height: 400px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 0;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .success {
+            color: green;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .instruction {
+            background-color: #e7f3fe;
+            border-left: 4px solid #2196F3;
+            padding: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>超简单命令复制工具</h1>
+        
+        <div class="instruction">
+            <p><strong>使用说明：</strong></p>
+            <p>1. 点击下方的"复制命令"按钮</p>
+            <p>2. 打开PowerShell窗口</p>
+            <p>3. 右键粘贴并按Enter键运行</p>
+            <p>4. 按照提示完成GitHub仓库的上传</p>
+        </div>
+        
+        <div class="code-block" id="commandContent"># 修复版PowerShell命令（解决路径和Git身份问题）
+# 请直接复制下面的命令到PowerShell窗口中运行，不要复制这两行注释
+
+# 导航到游戏项目目录（自动检测并解决路径问题）
+Write-Host "正在检测当前目录..." -ForegroundColor Yellow
+# 检查当前目录是否包含游戏项目文件（可根据实际项目调整检测文件）
+$projectFiles = @("package.json", "index.html", "src")
+$isProjectDir = $false
+foreach ($file in $projectFiles) {
+    if (Test-Path $file) {
+        $isProjectDir = $true
+        break
+    }
+}
+
+if (-not $isProjectDir) {
+    Write-Host "⚠ 当前目录不是游戏项目目录！" -ForegroundColor Red
+    $userInput = Read-Host -Prompt "请输入游戏项目的完整路径（或直接按Enter键退出）"
+    if (-not [string]::IsNullOrEmpty($userInput)) {
+        try {
+            Set-Location -Path $userInput
+            Write-Host "✓ 已切换到游戏项目目录: $pwd" -ForegroundColor Green
+        } catch {
+            Write-Host "❌ 切换目录失败：$_" -ForegroundColor Red
+            Read-Host "按Enter键退出..."
+            exit
+        }
+    } else {
+        exit
+    }
+} else {
+    Write-Host "✓ 已在游戏项目目录: $pwd" -ForegroundColor Green
+}
+
+# 创建.gitignore文件（如果不存在）
+if (-not (Test-Path ".gitignore")) { $gitignoreContent = "# 日志文件\n*.log\n\n# 依赖目录\nnode_modules/\n\n# 操作系统文件\n.DS_Store\nThumbs.db\n\n# 编辑器文件\n.idea/\n.vscode/\n*.swp\n*.swo\n*~\n\n# 构建输出\n/build/\n/dist/\n\n# 环境变量\n.env\n.env.local\n.env.development.local\n.env.test.local\n.env.production.local\n\n# 临时文件\n*.tmp\n*.temp\n.cache/\n\n# 打包文件\n*.zip\n*.rar\n*.7z\n\n# 证书文件\n*.pem\n\n# 其他不需要提交的文件\n*.bat\n*.cmd\n*.exe\n*.pyc\n*.pyo\n__pycache__/"; Set-Content -Path ".gitignore" -Value $gitignoreContent; Write-Host "✓ .gitignore文件已创建" -ForegroundColor Green } else { Write-Host "✓ .gitignore文件已存在，跳过创建" -ForegroundColor Green }
+
+# 设置Git用户身份信息（自动检测并解决身份问题）
+Write-Host "\n正在检查Git用户身份信息..." -ForegroundColor Yellow
+$existingEmail = git config --global user.email
+$existingName = git config --global user.name
+
+if ([string]::IsNullOrEmpty($existingEmail) -or [string]::IsNullOrEmpty($existingName)) {
+    Write-Host "请设置您的Git用户身份信息（仅需设置一次）：" -ForegroundColor Yellow
+    if ([string]::IsNullOrEmpty($existingEmail)) {
+        $gitEmail = Read-Host -Prompt "请输入您的GitHub邮箱地址"
+        git config --global user.email "$gitEmail"
+    }
+    if ([string]::IsNullOrEmpty($existingName)) {
+        $gitName = Read-Host -Prompt "请输入您的GitHub用户名"
+        git config --global user.name "$gitName"
+    }
+    Write-Host "✓ Git用户身份信息已设置" -ForegroundColor Green
+} else {
+    Write-Host "✓ Git用户身份信息已存在：$existingName <$existingEmail>" -ForegroundColor Green
+}
+
+# 初始化Git仓库
+if (-not (Test-Path ".git")) {
+    git init
+    Write-Host "✓ Git仓库已初始化" -ForegroundColor Green
+} else {
+    Write-Host "✓ Git仓库已存在，跳过初始化" -ForegroundColor Green
+}
+
+# 添加所有文件到暂存区
+git add .
+
+# 提交更改（检查是否有更改需要提交）
+$hasChanges = git status --porcelain | Measure-Object -Line
+if ($hasChanges.Lines -gt 0) {
+    git commit -m "Initial commit: 细胞游戏网站项目集合"
+    Write-Host "✓ 已提交更改" -ForegroundColor Green
+} else {
+    Write-Host "✓ 没有需要提交的更改" -ForegroundColor Green
+}
+
+# 连接到GitHub仓库（检查是否已存在远程仓库）
+$hasOrigin = git remote -v | Select-String -Pattern "origin"
+if (-not $hasOrigin) {
+    git remote add origin https://github.com/hhdmy01254/cell-game.git
+    Write-Host "✓ 已添加远程仓库连接" -ForegroundColor Green
+} else {
+    Write-Host "✓ 远程仓库已存在，跳过添加" -ForegroundColor Green
+}
+
+# 推送到GitHub（添加错误处理和重试机制）
+Write-Host "\n正在推送到GitHub仓库..." -ForegroundColor Yellow
+try {
+    git push -u origin master
+    Write-Host "✓ 推送成功！" -ForegroundColor Green
+} catch {
+    Write-Host "⚠ 推送失败，尝试拉取最新代码后重试..." -ForegroundColor Yellow
+    git pull --rebase origin master
+    git push -u origin master
+    Write-Host "✓ 重试推送成功！" -ForegroundColor Green
+}
+
+# 上传完成后，您可以访问以下链接查看您的仓库
+Write-Host "\n上传完成！您可以访问以下链接查看您的仓库：" -ForegroundColor Green
+Write-Host "https://github.com/hhdmy01254/cell-game" -ForegroundColor Cyan
+
+# 保持窗口打开，以便查看结果
+Read-Host "\n按Enter键关闭窗口..."</div>
+        
+        <div style="text-align: center;">
+            <button onclick="copyToClipboard()">复制命令</button>
+            <div id="copyStatus" class="success" style="display: none;">✓ 命令已复制到剪贴板！</div>
+        </div>
+    </div>
+    
+    <script>
+        function copyToClipboard() {
+            const content = document.getElementById('commandContent').innerText;
+            navigator.clipboard.writeText(content).then(function() {
+                const status = document.getElementById('copyStatus');
+                status.style.display = 'block';
+                setTimeout(function() {
+                    status.style.display = 'none';
+                }, 3000);
+            }, function() {
+                alert('复制失败，请手动选择并复制内容');
+            });
+        }
+    </script>
+</body>
+</html>

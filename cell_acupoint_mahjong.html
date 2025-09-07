@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞穴位连连看</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #4a148c;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            justify-items: center;
+        }
+        
+        .card {
+            width: 80px;
+            height: 80px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .card-back {
+            background: white;
+            color: #4a148c;
+            transform: rotateY(180deg);
+            border: 2px solid #667eea;
+        }
+        
+        .card.hidden {
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s 0.5s, opacity 0.5s;
+        }
+        
+        .connection-line {
+            position: absolute;
+            background: rgba(102, 126, 234, 0.6);
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .controls {
+            margin-top: 30px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 0 10px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal h2 {
+            color: #4a148c;
+            margin-bottom: 20px;
+        }
+        
+        .knowledge-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .knowledge-section h3 {
+            color: #4a148c;
+            margin-bottom: 10px;
+        }
+        
+        .knowledge-item {
+            margin-bottom: 15px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 5px;
+            }
+            
+            .card {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .card-front, .card-back {
+                font-size: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>细胞穴位连连看</h1>
+        
+        <div class="game-info">
+            <div>时间: <span id="timer">00:00</span></div>
+            <div>步数: <span id="moves">0</span></div>
+            <div>剩余: <span id="remaining">32</span></div>
+        </div>
+        
+        <div id="game-board" class="game-board"></div>
+        
+        <div class="controls">
+            <button id="start-btn">开始游戏</button>
+            <button id="restart-btn">重新开始</button>
+            <button id="hint-btn">提示</button>
+            <button id="help-btn">帮助</button>
+        </div>
+        
+        <div class="knowledge-section">
+            <h3>医学小知识</h3>
+            <div id="knowledge-content">
+                <p>点击两张相同的卡片进行消除，每消除一对卡片将获得相关的医学知识！</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <h2>恭喜你！</h2>
+            <p>你成功完成了游戏！</p>
+            <p>用时: <span id="final-time">00:00</span></p>
+            <p>步数: <span id="final-moves">0</span></p>
+            <button id="play-again-btn">再玩一次</button>
+        </div>
+    </div>
+    
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <h2>游戏规则</h2>
+            <p>1. 点击两张相同的卡片进行消除</p>
+            <p>2. 两张卡片之间最多可以转折两次</p>
+            <p>3. 在限定时间内消除所有卡片</p>
+            <p>4. 每消除一对卡片可以学习相关医学知识</p>
+            <button id="close-help-btn">关闭</button>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏配置
+            const config = {
+                rows: 4,
+                cols: 8,
+                totalCards: 32,
+                cardTypes: 16,
+                hintCooldown: 3000, // 提示冷却时间(ms)
+                timeLimit: 300 // 游戏时间限制(秒)
+            };
+            
+            // DOM元素
+            const gameBoard = document.getElementById('game-board');
+            const timerElement = document.getElementById('timer');
+            const movesElement = document.getElementById('moves');
+            const remainingElement = document.getElementById('remaining');
+            const startButton = document.getElementById('start-btn');
+            const restartButton = document.getElementById('restart-btn');
+            const hintButton = document.getElementById('hint-btn');
+            const helpButton = document.getElementById('help-btn');
+            const successModal = document.getElementById('success-modal');
+            const helpModal = document.getElementById('help-modal');
+            const playAgainButton = document.getElementById('play-again-btn');
+            const closeHelpButton = document.getElementById('close-help-btn');
+            const finalTimeElement = document.getElementById('final-time');
+            const finalMovesElement = document.getElementById('final-moves');
+            const knowledgeContent = document.getElementById('knowledge-content');
+            
+            // 游戏状态
+            let cards = [];
+            let selectedCards = [];
+            let matchedCards = [];
+            let isProcessing = false;
+            let moves = 0;
+            let timer = null;
+            let seconds = 0;
+            let canUseHint = true;
+            let connectionLine = null;
+            
+            // 医学知识数据库（穴位和细胞）
+            const medicalKnowledge = {
+                // 穴位
+                '百会': '百会穴位于头顶正中央，是人体阳气汇聚之处，具有升阳举陷、开窍醒脑的作用。',
+                '涌泉': '涌泉穴位于足底，是肾经的起始穴，经常按摩可补肾壮阳、强身健体。',
+                '内关': '内关穴位于腕横纹上2寸，可治疗心悸、胃痛、呕吐等症状。',
+                '足三里': '足三里位于小腿外侧，是保健要穴，有健脾和胃、扶正培元的功效。',
+                '关元': '关元穴位于下腹部，可补肾培元、温阳固脱，是养生常用穴。',
+                '气海': '气海穴位于脐下1.5寸，可补气养血、调理气机。',
+                '中脘': '中脘穴位于脐上4寸，是胃之募穴，可治疗胃痛、消化不良等。',
+                '合谷': '合谷穴位于手背，是常用的止痛穴，可缓解各种疼痛。',
+                
+                // 细胞结构
+                '线粒体': '线粒体是细胞的"动力工厂"，负责产生ATP能量，维持细胞的生命活动。',
+                '核糖体': '核糖体是蛋白质合成的场所，由RNA和蛋白质组成。',
+                '细胞核': '细胞核是细胞的控制中心，包含遗传物质DNA，调控细胞的生长和分裂。',
+                '细胞膜': '细胞膜是细胞的边界，控制物质进出细胞，维持细胞内环境稳定。',
+                '内质网': '内质网参与蛋白质和脂质的合成与运输，有粗面和滑面两种类型。',
+                '高尔基体': '高尔基体负责蛋白质的加工、分类和包装，是细胞的"物流中心"。',
+                '溶酶体': '溶酶体含有多种水解酶，可分解细胞内的废物和外来物质。',
+                '细胞骨架': '细胞骨架由蛋白质纤维组成，维持细胞形态并参与细胞运动。'
+            };
+            
+            // 创建卡片数据
+            function createCards() {
+                const types = Object.keys(medicalKnowledge).slice(0, config.cardTypes);
+                const pairs = [...types, ...types]; // 每种类型两张卡片
+                
+                // 打乱顺序
+                for (let i = pairs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+                }
+                
+                // 创建卡片对象
+                cards = pairs.map((type, index) => ({
+                    id: index,
+                    type: type,
+                    flipped: false,
+                    matched: false,
+                    row: Math.floor(index / config.cols),
+                    col: index % config.cols
+                }));
+            }
+            
+            // 渲染游戏板
+            function renderGameBoard() {
+                gameBoard.innerHTML = '';
+                gameBoard.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+                
+                cards.forEach(card => {
+                    const cardElement = document.createElement('div');
+                    cardElement.className = `card ${card.flipped ? 'flipped' : ''} ${card.matched ? 'hidden' : ''}`;
+                    cardElement.dataset.id = card.id;
+                    
+                    cardElement.innerHTML = `
+                        <div class="card-inner">
+                            <div class="card-front">?</div>
+                            <div class="card-back">${card.type}</div>
+                        </div>
+                    `;
+                    
+                    cardElement.addEventListener('click', () => handleCardClick(card));
+                    gameBoard.appendChild(cardElement);
+                });
+            }
+            
+            // 处理卡片点击
+            function handleCardClick(card) {
+                // 如果正在处理中、卡片已翻开或已匹配，则不处理
+                if (isProcessing || card.flipped || card.matched) {
+                    return;
+                }
+                
+                // 如果已经选择了两张卡片，则不处理
+                if (selectedCards.length >= 2) {
+                    return;
+                }
+                
+                // 翻开卡片
+                flipCard(card);
+                
+                // 添加到选中的卡片
+                selectedCards.push(card);
+                
+                // 如果选择了两张卡片，检查是否匹配
+                if (selectedCards.length === 2) {
+                    moves++;
+                    movesElement.textContent = moves;
+                    checkMatch();
+                }
+            }
+            
+            // 翻卡卡片
+            function flipCard(card) {
+                card.flipped = true;
+                const cardElement = document.querySelector(`.card[data-id="${card.id}"]`);
+                cardElement.classList.add('flipped');
+            }
+            
+            // 检查两张卡片是否匹配
+            function checkMatch() {
+                isProcessing = true;
+                const [card1, card2] = selectedCards;
+                
+                if (card1.type === card2.type) {
+                    // 匹配成功
+                    setTimeout(() => {
+                        // 显示连接线动画
+                        showConnection(card1, card2);
+                        
+                        // 标记为已匹配
+                        card1.matched = true;
+                        card2.matched = true;
+                        matchedCards.push(card1, card2);
+                        
+                        // 更新剩余卡片数量
+                        const remaining = config.totalCards - matchedCards.length;
+                        remainingElement.textContent = remaining;
+                        
+                        // 显示医学知识
+                        showKnowledge(card1.type);
+                        
+                        // 检查游戏是否结束
+                        if (remaining === 0) {
+                            endGame(true);
+                        }
+                        
+                        // 清空选中的卡片
+                        selectedCards = [];
+                        isProcessing = false;
+                    }, 600);
+                } else {
+                    // 匹配失败
+                    setTimeout(() => {
+                        // 翻回卡片
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        const cardElement1 = document.querySelector(`.card[data-id="${card1.id}"]`);
+                        const cardElement2 = document.querySelector(`.card[data-id="${card2.id}"]`);
+                        cardElement1.classList.remove('flipped');
+                        cardElement2.classList.remove('flipped');
+                        
+                        // 清空选中的卡片
+                        selectedCards = [];
+                        isProcessing = false;
+                    }, 1000);
+                }
+            }
+            
+            // 显示连接线
+            function showConnection(card1, card2) {
+                // 移除之前的连接线
+                if (connectionLine) {
+                    connectionLine.remove();
+                }
+                
+                // 获取卡片元素位置
+                const cardElement1 = document.querySelector(`.card[data-id="${card1.id}"]`);
+                const cardElement2 = document.querySelector(`.card[data-id="${card2.id}"]`);
+                const rect1 = cardElement1.getBoundingClientRect();
+                const rect2 = cardElement2.getBoundingClientRect();
+                const boardRect = gameBoard.getBoundingClientRect();
+                
+                // 计算中心点
+                const center1 = {
+                    x: rect1.left - boardRect.left + rect1.width / 2,
+                    y: rect1.top - boardRect.top + rect1.height / 2
+                };
+                const center2 = {
+                    x: rect2.left - boardRect.left + rect2.width / 2,
+                    y: rect2.top - boardRect.top + rect2.height / 2
+                };
+                
+                // 创建连接线
+                connectionLine = document.createElement('div');
+                connectionLine.className = 'connection-line';
+                connectionLine.style.position = 'absolute';
+                connectionLine.style.zIndex = '10';
+                
+                // 计算线的长度和角度
+                const dx = center2.x - center1.x;
+                const dy = center2.y - center1.y;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                // 设置线的样式
+                connectionLine.style.width = `${length}px`;
+                connectionLine.style.height = '4px';
+                connectionLine.style.backgroundColor = 'rgba(102, 126, 234, 0.8)';
+                connectionLine.style.borderRadius = '2px';
+                connectionLine.style.transformOrigin = '0 50%';
+                connectionLine.style.transform = `translate(${center1.x}px, ${center1.y}px) rotate(${angle}deg)`;
+                connectionLine.style.left = '0';
+                connectionLine.style.top = '0';
+                connectionLine.style.pointerEvents = 'none';
+                
+                // 添加到游戏板
+                gameBoard.style.position = 'relative';
+                gameBoard.appendChild(connectionLine);
+                
+                // 2秒后移除连接线
+                setTimeout(() => {
+                    if (connectionLine) {
+                        connectionLine.remove();
+                        connectionLine = null;
+                    }
+                }, 2000);
+            }
+            
+            // 显示医学知识
+            function showKnowledge(type) {
+                knowledgeContent.innerHTML = `
+                    <div class="knowledge-item">
+                        <strong>${type}:</strong> ${medicalKnowledge[type]}
+                    </div>
+                `;
+            }
+            
+            // 开始游戏
+            function startGame() {
+                // 重置游戏状态
+                resetGame();
+                
+                // 创建卡片
+                createCards();
+                
+                // 渲染游戏板
+                renderGameBoard();
+                
+                // 启动计时器
+                startTimer();
+                
+                // 禁用开始按钮
+                startButton.disabled = true;
+                startButton.style.opacity = '0.5';
+            }
+            
+            // 重置游戏
+            function resetGame() {
+                // 清除计时器
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                
+                // 重置游戏状态
+                seconds = 0;
+                moves = 0;
+                selectedCards = [];
+                matchedCards = [];
+                isProcessing = false;
+                canUseHint = true;
+                
+                // 更新UI
+                timerElement.textContent = '00:00';
+                movesElement.textContent = '0';
+                remainingElement.textContent = config.totalCards;
+                knowledgeContent.innerHTML = '<p>点击两张相同的卡片进行消除，每消除一对卡片将获得相关的医学知识！</p>';
+                
+                // 启用开始按钮
+                startButton.disabled = false;
+                startButton.style.opacity = '1';
+                
+                // 隐藏模态框
+                successModal.style.display = 'none';
+                helpModal.style.display = 'none';
+                
+                // 移除连接线
+                if (connectionLine) {
+                    connectionLine.remove();
+                    connectionLine = null;
+                }
+            }
+            
+            // 启动计时器
+            function startTimer() {
+                seconds = 0;
+                timer = setInterval(() => {
+                    seconds++;
+                    
+                    // 更新计时器显示
+                    const minutes = Math.floor(seconds / 60);
+                    const remainingSeconds = seconds % 60;
+                    timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+                    
+                    // 检查时间是否用完
+                    if (seconds >= config.timeLimit) {
+                        endGame(false);
+                    }
+                }, 1000);
+            }
+            
+            // 结束游戏
+            function endGame(isSuccess) {
+                // 停止计时器
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                
+                if (isSuccess) {
+                    // 显示成功模态框
+                    finalTimeElement.textContent = timerElement.textContent;
+                    finalMovesElement.textContent = moves;
+                    successModal.style.display = 'flex';
+                } else {
+                    // 游戏失败
+                    alert('时间到！游戏失败！');
+                    resetGame();
+                }
+            }
+            
+            // 提供提示
+            function showHint() {
+                if (!canUseHint || matchedCards.length >= config.totalCards) {
+                    return;
+                }
+                
+                // 禁用提示按钮一段时间
+                canUseHint = false;
+                hintButton.disabled = true;
+                hintButton.style.opacity = '0.5';
+                
+                setTimeout(() => {
+                    canUseHint = true;
+                    hintButton.disabled = false;
+                    hintButton.style.opacity = '1';
+                }, config.hintCooldown);
+                
+                // 查找可匹配的卡片对
+                const unmatchedCards = cards.filter(card => !card.matched && !card.flipped);
+                
+                for (let i = 0; i < unmatchedCards.length; i++) {
+                    for (let j = i + 1; j < unmatchedCards.length; j++) {
+                        if (unmatchedCards[i].type === unmatchedCards[j].type && canConnect(unmatchedCards[i], unmatchedCards[j])) {
+                            // 高亮显示这对卡片
+                            highlightHint(unmatchedCards[i], unmatchedCards[j]);
+                            return;
+                        }
+                    }
+                }
+            }
+            
+            // 检查两张卡片是否可以连接
+            function canConnect(card1, card2) {
+                // 简单实现：这里我们假设所有同类型的卡片都可以连接
+                // 在实际游戏中，这里应该实现更复杂的连线算法
+                return card1.type === card2.type;
+            }
+            
+            // 高亮显示提示
+            function highlightHint(card1, card2) {
+                const cardElement1 = document.querySelector(`.card[data-id="${card1.id}"]`);
+                const cardElement2 = document.querySelector(`.card[data-id="${card2.id}"]`);
+                
+                // 添加高亮效果
+                cardElement1.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.8)';
+                cardElement2.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.8)';
+                
+                // 2秒后移除高亮
+                setTimeout(() => {
+                    cardElement1.style.boxShadow = '';
+                    cardElement2.style.boxShadow = '';
+                }, 2000);
+            }
+            
+            // 绑定事件监听器
+            function bindEvents() {
+                startButton.addEventListener('click', startGame);
+                restartButton.addEventListener('click', resetGame);
+                hintButton.addEventListener('click', showHint);
+                helpButton.addEventListener('click', () => {
+                    helpModal.style.display = 'flex';
+                });
+                closeHelpButton.addEventListener('click', () => {
+                    helpModal.style.display = 'none';
+                });
+                playAgainButton.addEventListener('click', () => {
+                    successModal.style.display = 'none';
+                    startGame();
+                });
+                
+                // 点击模态框背景关闭模态框
+                successModal.addEventListener('click', (e) => {
+                    if (e.target === successModal) {
+                        successModal.style.display = 'none';
+                    }
+                });
+                
+                helpModal.addEventListener('click', (e) => {
+                    if (e.target === helpModal) {
+                        helpModal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // 初始化游戏
+            function init() {
+                bindEvents();
+                renderGameBoard();
+            }
+            
+            // 启动游戏
+            init();
+        });
+    </script>
+</body>
+</html>

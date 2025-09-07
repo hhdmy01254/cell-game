@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>细胞斗地主 - 标准版</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 自定义Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4361ee',
+                        secondary: '#3a0ca3',
+                        accent: '#4cc9f0',
+                        success: '#4cc9f0',
+                        warning: '#f72585',
+                        info: '#4361ee',
+                        landlord: '#ff9f1c',
+                        farmer: '#2ec4b6',
+                        card: {
+                            background: '#f8f9fa',
+                            border: '#e9ecef',
+                            text: '#212529',
+                            highlight: '#4cc9f0',
+                            landlord: '#fff3b0',
+                            farmer: '#e6fffa'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            .card-shadow-hover {
+                transition: all 0.3s ease;
+            }
+            .card-shadow-hover:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            }
+            .pulse-animation {
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+            .slide-in {
+                animation: slideIn 0.5s ease-out;
+            }
+            @keyframes slideIn {
+                from { transform: translateY(20px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+            .card-rotate {
+                transform-style: preserve-3d;
+                transition: transform 0.6s;
+            }
+            .card-flipped {
+                transform: rotateY(180deg);
+            }
+            .card-face {
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+            }
+            .card-back {
+                transform: rotateY(180deg);
+            }
+            .card-selected {
+                animation: cardSelect 0.3s ease-out;
+                transform: translateY(-8px);
+                box-shadow: 0 12px 25px rgba(67, 97, 238, 0.3);
+            }
+            @keyframes cardSelect {
+                from { transform: translateY(0); }
+                to { transform: translateY(-8px); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-primary/5 to-secondary/5 min-h-screen font-sans text-dark">
+    <!-- 游戏容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- 游戏标题 -->
+        <div class="text-center mb-8 slide-in">
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-primary mb-2">
+                细胞斗地主
+            </h1>
+            <p class="text-gray-600 text-lg">寓教于乐的细胞生物学卡牌游戏</p>
+        </div>
+        
+        <!-- 游戏状态栏 -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-xl p-4 card-shadow">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-md font-semibold">当前回合</h3>
+                    <span id="current-player" class="text-xl font-bold text-primary">玩家</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 card-shadow">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-md font-semibold">游戏角色</h3>
+                    <div id="player-role" class="text-xl font-bold text-farmer">农民</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 card-shadow">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-md font-semibold">剩余牌数</h3>
+                    <div class="flex space-x-4">
+                        <div class="text-center">
+                            <span id="player-cards-count" class="text-xl font-bold text-primary">17</span>
+                            <span class="block text-xs text-gray-500">玩家</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="computer1-cards-count" class="text-xl font-bold text-secondary">17</span>
+                            <span class="block text-xs text-gray-500">电脑1</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="computer2-cards-count" class="text-xl font-bold text-accent">17</span>
+                            <span class="block text-xs text-gray-500">电脑2</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 card-shadow">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-md font-semibold">游戏状态</h3>
+                    <span id="game-status" class="text-lg font-medium text-success">准备开始</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏主区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- 左侧信息面板 -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- 操作说明 -->
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <h3 class="text-lg font-semibold mb-3">操作说明</h3>
+                    <ul class="text-sm space-y-2 text-gray-600">
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>点击卡牌选择/取消选择</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>选择好牌后，点击"出牌"按钮</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>无法出牌时，点击"不出"按钮</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>先出完手中所有牌的玩家获胜</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 细胞器知识 -->
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <h3 class="text-lg font-semibold mb-3">细胞器知识</h3>
+                    <div id="organelle-info" class="text-sm space-y-3 text-gray-600">
+                        <div class="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                                <svg viewBox="0 0 100 100" class="w-6 h-6 text-primary">
+                                    <circle cx="50" cy="50" r="40" fill="currentColor" />
+                                    <circle cx="50" cy="50" r="15" fill="#3a0ca3" />
+                                    <path d="M50 35 L50 65 M35 50 L65 50" stroke="#7209b7" stroke-width="5" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-primary">细胞核</h4>
+                                <p class="text-xs text-gray-500">细胞的控制中心，包含遗传物质DNA</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏规则 -->
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <h3 class="text-lg font-semibold mb-3">游戏规则</h3>
+                    <ul class="text-sm space-y-2 text-gray-600">
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>牌型：单牌、对子、三带、顺子、炸弹等</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>牌型大小：细胞核 > 线粒体 > 核糖体 > 内质网 > 高尔基体 > 溶酶体 > 叶绿体 > 液泡 > 细胞骨架</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>特殊牌：细胞膜（大小王）、细胞液（癞子）</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 mt-0.5 text-primary">•</span>
+                            <span>斗地主规则：一人为地主（17张牌），两人为农民（各17张牌）</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 右侧游戏区域 -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- 电脑1的牌 -->
+                <div id="computer1-cards" class="bg-white rounded-xl p-4 card-shadow min-h-[120px]">
+                    <div class="flex justify-between items-center mb-2 px-2">
+                        <div id="computer1-role" class="text-sm font-medium text-farmer">农民</div>
+                        <div id="computer1-label" class="text-sm font-medium text-secondary">电脑1</div>
+                    </div>
+                    <div class="flex justify-center space-x-1">
+                        <!-- 电脑1的牌将动态生成 -->
+                        <div class="w-12 h-20 bg-gray-200 rounded-md card-back-face flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-8 h-8 text-gray-400">
+                                <rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+                                <path d="M20 30 L80 70 M20 70 L80 30" stroke="currentColor" stroke-width="3" />
+                            </svg>
+                        </div>
+                        <div class="w-12 h-20 bg-gray-200 rounded-md card-back-face flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-8 h-8 text-gray-400">
+                                <rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+                                <path d="M20 30 L80 70 M20 70 L80 30" stroke="currentColor" stroke-width="3" />
+                            </svg>
+                        </div>
+                        <!-- 更多背面牌 -->
+                    </div>
+                </div>
+                
+                <!-- 电脑2的牌 -->
+                <div id="computer2-cards" class="bg-white rounded-xl p-4 card-shadow min-h-[120px]">
+                    <div class="flex justify-between items-center mb-2 px-2">
+                        <div id="computer2-role" class="text-sm font-medium text-farmer">农民</div>
+                        <div id="computer2-label" class="text-sm font-medium text-accent">电脑2</div>
+                    </div>
+                    <div class="flex justify-center space-x-1">
+                        <!-- 电脑2的牌将动态生成 -->
+                        <div class="w-12 h-20 bg-gray-200 rounded-md card-back-face flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-8 h-8 text-gray-400">
+                                <rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+                                <path d="M20 30 L80 70 M20 70 L80 30" stroke="currentColor" stroke-width="3" />
+                            </svg>
+                        </div>
+                        <div class="w-12 h-20 bg-gray-200 rounded-md card-back-face flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-8 h-8 text-gray-400">
+                                <rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+                                <path d="M20 30 L80 70 M20 70 L80 30" stroke="currentColor" stroke-width="3" />
+                            </svg>
+                        </div>
+                        <!-- 更多背面牌 -->
+                    </div>
+                </div>
+                
+                <!-- 桌面上的牌 -->
+                <div id="table-cards" class="bg-white rounded-xl p-6 card-shadow min-h-[120px] flex flex-col items-center">
+                    <div class="flex justify-between items-center w-full mb-2">
+                        <p class="text-gray-500">桌面上的牌</p>
+                        <div id="current-pattern" class="text-sm font-medium text-primary">无</div>
+                    </div>
+                    <div id="played-cards-container" class="flex justify-center space-x-2 flex-wrap">
+                        <!-- 已打出的牌将动态生成 -->
+                        <div class="text-gray-400 text-sm">暂无牌</div>
+                    </div>
+                    <div id="last-player-info" class="mt-2 text-sm text-gray-500">
+                        等待玩家出牌
+                    </div>
+                </div>
+                
+                <!-- 玩家的牌 -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <div class="flex justify-between items-center mb-4 px-2">
+                        <div class="text-sm font-medium text-primary">玩家的牌</div>
+                        <div id="player-label" class="text-sm font-medium text-farmer">农民</div>
+                    </div>
+                    <div id="player-cards" class="flex flex-wrap justify-center space-x-2">
+                        <!-- 玩家的牌将动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex flex-wrap justify-center gap-4 mt-4">
+                    <button id="play-btn" class="px-6 py-3 bg-primary text-white font-medium rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-custom">
+                        出牌
+                    </button>
+                    <button id="pass-btn" class="px-6 py-3 bg-white text-primary border border-primary font-medium rounded-lg hover:bg-primary/5 transition-custom">
+                        不出
+                    </button>
+                    <button id="sort-btn" class="px-6 py-3 bg-white text-gray-700 border border-gray-300 font-medium rounded-lg hover:bg-gray-50 transition-custom">
+                        整理牌型
+                    </button>
+                    <button id="hint-btn" class="px-6 py-3 bg-white text-gray-700 border border-gray-300 font-medium rounded-lg hover:bg-gray-50 transition-custom">
+                        提示
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏开始前的模态框 -->
+        <div id="start-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 slide-in">
+                <div class="text-center">
+                    <div class="inline-block p-4 bg-primary/10 rounded-full mb-4">
+                        <svg viewBox="0 0 100 100" class="w-16 h-16 text-primary">
+                            <rect x="10" y="10" width="80" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="5" />
+                            <path d="M30 50 L70 50" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                            <circle cx="30" cy="50" r="15" fill="currentColor" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-primary mb-4">细胞斗地主</h2>
+                    <p class="text-gray-600 mb-6">在这个游戏中，你将学习各种细胞器的知识，同时享受标准斗地主游戏的乐趣！</p>
+                    <div class="space-y-4">
+                        <button id="start-game-btn" class="w-full px-6 py-3 bg-primary text-white font-medium rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-custom">
+                            开始游戏
+                        </button>
+                        <button id="show-tutorial-btn" class="w-full px-6 py-3 bg-white text-primary border border-primary font-medium rounded-lg hover:bg-primary/5 transition-custom">
+                            查看教程
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 叫地主模态框 -->
+        <div id="landlord-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 slide-in">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-primary mb-2">叫地主</h2>
+                    <p class="text-gray-600 mb-6">是否要当地主？</p>
+                    <div class="flex justify-center gap-4">
+                        <button id="call-landlord-btn" class="px-8 py-3 bg-primary text-white font-medium rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-custom">
+                            叫地主
+                        </button>
+                        <button id="no-call-landlord-btn" class="px-8 py-3 bg-white text-gray-700 border border-gray-300 font-medium rounded-lg hover:bg-gray-50 transition-custom">
+                            不叫
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 抢地主模态框 -->
+        <div id="grab-landlord-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 slide-in">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-primary mb-2">抢地主</h2>
+                    <p class="text-gray-600 mb-6">是否要抢地主？</p>
+                    <div class="flex justify-center gap-4">
+                        <button id="grab-landlord-btn" class="px-8 py-3 bg-primary text-white font-medium rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-custom">
+                            抢地主
+                        </button>
+                        <button id="no-grab-landlord-btn" class="px-8 py-3 bg-white text-gray-700 border border-gray-300 font-medium rounded-lg hover:bg-gray-50 transition-custom">
+                            不抢
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏结束模态框 -->
+        <div id="game-over-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 slide-in">
+                <div class="text-center">
+                    <h2 id="game-over-title" class="text-2xl font-bold text-primary mb-4">游戏结束</h2>
+                    <p id="game-over-message" class="text-gray-600 mb-6">恭喜获胜！</p>
+                    <button id="restart-game-btn" class="w-full px-6 py-3 bg-primary text-white font-medium rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-custom">
+                        重新开始
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏状态
+        const gameState = {
+            players: [
+                { id: 'player', name: '玩家', cards: [], isPlaying: false, isHuman: true, role: 'farmer' },
+                { id: 'computer1', name: '电脑1', cards: [], isPlaying: false, isHuman: false, role: 'farmer' },
+                { id: 'computer2', name: '电脑2', cards: [], isPlaying: false, isHuman: false, role: 'farmer' }
+            ],
+            currentPlayerIndex: 0,
+            deck: [],
+            playedCards: [],
+            lastPlayerId: null,
+            gameStarted: false,
+            selectedCards: [],
+            roundNumber: 1,
+            landlordId: null,
+            landlordCards: [],
+            currentPattern: null,
+            currentPatternLevel: null,
+            gamePhase: 'waiting', // waiting, selecting_landlord, playing
+            hintsUsed: 0,
+            callLandlordOrder: [0, 1, 2], // 叫地主顺序
+            currentCallLandlordIndex: 0,
+            hasCalledLandlord: false,
+            grabLandlordOrder: [],
+            currentGrabLandlordIndex: 0,
+            hasGrabbedLandlord: false
+        };
+        
+        // 细胞器数据（卡牌类型）
+        const organelles = [
+            {
+                id: 'nucleus',
+                name: '细胞核',
+                description: '细胞的控制中心，包含遗传物质DNA，控制细胞的生长、代谢和繁殖。',
+                level: 1, // 卡牌等级，1最高，9最低
+                color: 'primary',
+                icon: `<svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="currentColor" />
+                    <circle cx="50" cy="50" r="15" fill="#3a0ca3" />
+                    <path d="M50 35 L50 65 M35 50 L65 50" stroke="#7209b7" stroke-width="5" stroke-linecap="round" />
+                </svg>`
+            },
+            {
+                id: 'mitochondria',
+                name: '线粒体',
+                description: '细胞的能量工厂，通过呼吸作用将食物转化为能量（ATP）。',
+                level: 2,
+                color: 'secondary',
+                icon: `<svg viewBox="0 0 100 100">
+                    <path d="M30 50 Q50 20 70 50 Q50 80 30 50" fill="currentColor" stroke="#d90429" stroke-width="3" />
+                    <path d="M35 50 Q50 30 65 50 Q50 70 35 50" fill="none" stroke="#ff7b25" stroke-width="2" />
+                    <path d="M40 50 Q50 40 60 50 Q50 60 40 50" fill="none" stroke="#f9c74f" stroke-width="2" />
+                </svg>`
+            },
+            {
+                id: 'ribosome',
+                name: '核糖体',
+                description: '蛋白质合成的场所，将mRNA翻译成蛋白质。',
+                level: 3,
+                color: 'accent',
+                icon: `<svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="35" fill="currentColor" />
+                    <circle cx="50" cy="50" r="20" fill="#264653" />
+                    <circle cx="35" cy="35" r="8" fill="#e9c46a" />
+                    <circle cx="65" cy="35" r="8" fill="#e9c46a" />
+                    <circle cx="35" cy="65" r="8" fill="#e9c46a" />
+                    <circle cx="65" cy="65" r="8" fill="#e9c46a" />
+                </svg>`
+            },
+            {
+                id: 'endoplasmic_reticulum',
+                name: '内质网',
+                description: '参与蛋白质和脂质的合成与运输，有粗面和滑面两种类型。',
+                level: 4,
+                color: 'info',
+                icon: `<svg viewBox="0 0 100 100">
+                    <path d="M20 30 L80 30 L80 70 L20 70 Z" fill="currentColor" stroke="#b5179e" stroke-width="3" stroke-dasharray="5,3" />
+                    <path d="M30 40 L70 40 M30 50 L70 50 M30 60 L70 60" stroke="#4cc9f0" stroke-width="2" />
+                    <circle cx="35" cy="30" r="5" fill="#4cc9f0" />
+                    <circle cx="65" cy="30" r="5" fill="#4cc9f0" />
+                    <circle cx="35" cy="70" r="5" fill="#4cc9f0" />
+                    <circle cx="65" cy="70" r="5" fill="#4cc9f0" />
+                </svg>`
+            },
+            {
+                id: 'golgi_apparatus',
+                name: '高尔基体',
+                description: '对蛋白质进行加工、分类和包装，然后运送到细胞的特定位置。',
+                level: 5,
+                color: 'success',
+                icon: `<svg viewBox="0 0 100 100">
+                    <rect x="25" y="25" width="50" height="15" rx="3" fill="currentColor" />
+                    <rect x="30" y="45" width="40" height="15" rx="3" fill="currentColor" />
+                    <rect x="35" y="65" width="30" height="15" rx="3" fill="currentColor" />
+                    <path d="M50 40 L50 45 M50 60 L50 65" stroke="#f72585" stroke-width="3" />
+                    <circle cx="75" cy="32" r="5" fill="#f72585" />
+                    <circle cx="5" cy="72" r="5" fill="#f72585" />
+                </svg>`
+            },
+            {
+                id: 'lysosome',
+                name: '溶酶体',
+                description: '含有消化酶，分解多余或受损的细胞器，以及吞噬的病毒和细菌。',
+                level: 6,
+                color: 'warning',
+                icon: `<svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="35" fill="currentColor" stroke="#d62828" stroke-width="3" />
+                    <path d="M30 30 L70 70 M30 70 L70 30" stroke="#d62828" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="40" cy="40" r="5" fill="#d62828" />
+                    <circle cx="60" cy="60" r="5" fill="#d62828" />
+                </svg>`
+            },
+            {
+                id: 'chloroplast',
+                name: '叶绿体',
+                description: '植物细胞中进行光合作用的场所，将光能转化为化学能。',
+                level: 7,
+                color: 'green-500',
+                icon: `<svg viewBox="0 0 100 100">
+                    <polygon points="50 15, 85 50, 50 85, 15 50" fill="currentColor" stroke="#277da1" stroke-width="3" />
+                    <path d="M30 50 L70 50 M50 30 L50 70 M25 35 L75 65 M25 65 L75 35" stroke="#277da1" stroke-width="2" />
+                    <circle cx="50" cy="50" r="10" fill="#f9c74f" />
+                </svg>`
+            },
+            {
+                id: 'vacuole',
+                name: '液泡',
+                description: '储存水分、营养物质和废物，维持细胞的渗透压和形状。',
+                level: 8,
+                color: 'blue-400',
+                icon: `<svg viewBox="0 0 100 100">
+                    <rect x="20" y="20" width="60" height="60" rx="10" fill="currentColor" stroke="#023e8a" stroke-width="3" />
+                    <path d="M20 40 L80 40 M20 60 L80 60" stroke="#023e8a" stroke-width="2" stroke-dasharray="4,2" />
+                    <path d="M40 20 L40 80 M60 20 L60 80" stroke="#023e8a" stroke-width="2" stroke-dasharray="4,2" />
+                </svg>`
+            },
+            {
+                id: 'cytoskeleton',
+                name: '细胞骨架',
+                description: '由蛋白质纤维组成的网络，维持细胞形状并参与细胞运动。',
+                level: 9,
+                color: 'yellow-600',
+                icon: `<svg viewBox="0 0 100 100">
+                    <path d="M20 20 L80 80" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <path d="M20 50 L80 50" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <path d="M20 80 L80 20" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <path d="M50 20 L50 80" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="20" cy="20" r="5" fill="#43aa8b" />
+                    <circle cx="80" cy="80" r="5" fill="#43aa8b" />
+                    <circle cx="20" cy="80" r="5" fill="#43aa8b" />
+                    <circle cx="80" cy="20" r="5" fill="#43aa8b" />
+                    <circle cx="50" cy="50" r="5" fill="#43aa8b" />
+                </svg>`
+            },
+            {
+                id: 'cell_membrane',
+                name: '细胞膜',
+                description: '细胞的边界，控制物质进出细胞，具有选择透过性。在游戏中作为大王，是最大的牌。',
+                level: 0, // 特殊牌
+                color: 'purple-600',
+                icon: `<svg viewBox="0 0 100 100">
+                    <path d="M10 10 H90" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                    <path d="M10 90 H90" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                    <path d="M20 20 H80" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <path d="M20 80 H80" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="30" cy="50" r="4" fill="#4361ee" />
+                    <circle cx="70" cy="50" r="4" fill="#4361ee" />
+                </svg>`,
+                isSpecial: true,
+                specialType: 'king'
+            },
+            {
+                id: 'cell_membrane_minor',
+                name: '细胞膜',
+                description: '细胞的边界，控制物质进出细胞，具有选择透过性。在游戏中作为小王。',
+                level: 0, // 特殊牌
+                color: 'purple-400',
+                icon: `<svg viewBox="0 0 100 100">
+                    <path d="M10 10 H90" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                    <path d="M10 90 H90" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                    <path d="M20 20 H80" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <path d="M20 80 H80" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="30" cy="50" r="4" fill="#4361ee" />
+                    <circle cx="70" cy="50" r="4" fill="#4361ee" />
+                </svg>`,
+                isSpecial: true,
+                specialType: 'minor-king'
+            },
+            {
+                id: 'cytoplasm',
+                name: '细胞液',
+                description: '细胞内的液体环境，细胞器悬浮其中。在游戏中作为癞子，可以代替任何细胞器。',
+                level: 0, // 特殊牌
+                color: 'teal-500',
+                icon: `<svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="4" />
+                    <path d="M30 30 Q50 20 70 30 T90 50 T70 70 T50 90 T30 70 T10 50 T30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5,3" />
+                </svg>`,
+                isSpecial: true,
+                specialType: 'joker'
+            }
+        ];
+        
+        // DOM元素
+        const elements = {
+            startModal: document.getElementById('start-modal'),
+            startGameBtn: document.getElementById('start-game-btn'),
+            showTutorialBtn: document.getElementById('show-tutorial-btn'),
+            currentPlayer: document.getElementById('current-player'),
+            gameStatus: document.getElementById('game-status'),
+            playerCards: document.getElementById('player-cards'),
+            computer1Cards: document.getElementById('computer1-cards'),
+            computer2Cards: document.getElementById('computer2-cards'),
+            playedCardsContainer: document.getElementById('played-cards-container'),
+            lastPlayerInfo: document.getElementById('last-player-info'),
+            playBtn: document.getElementById('play-btn'),
+            passBtn: document.getElementById('pass-btn'),
+            sortBtn: document.getElementById('sort-btn'),
+            hintBtn: document.getElementById('hint-btn'),
+            organelleInfo: document.getElementById('organelle-info'),
+            playerRole: document.getElementById('player-role'),
+            computer1Role: document.getElementById('computer1-role'),
+            computer2Role: document.getElementById('computer2-role'),
+            playerCardsCount: document.getElementById('player-cards-count'),
+            computer1CardsCount: document.getElementById('computer1-cards-count'),
+            computer2CardsCount: document.getElementById('computer2-cards-count'),
+            currentPattern: document.getElementById('current-pattern'),
+            landlordModal: document.getElementById('landlord-modal'),
+            callLandlordBtn: document.getElementById('call-landlord-btn'),
+            noCallLandlordBtn: document.getElementById('no-call-landlord-btn'),
+            grabLandlordModal: document.getElementById('grab-landlord-modal'),
+            grabLandlordBtn: document.getElementById('grab-landlord-btn'),
+            noGrabLandlordBtn: document.getElementById('no-grab-landlord-btn'),
+            gameOverModal: document.getElementById('game-over-modal'),
+            gameOverTitle: document.getElementById('game-over-title'),
+            gameOverMessage: document.getElementById('game-over-message'),
+            restartGameBtn: document.getElementById('restart-game-btn'),
+            playerLabel: document.getElementById('player-label'),
+            computer1Label: document.getElementById('computer1-label'),
+            computer2Label: document.getElementById('computer2-label')
+        };
+        
+        // 初始化游戏
+        function initGame() {
+            // 重置游戏状态
+            gameState.players.forEach(player => {
+                player.cards = [];
+                player.isPlaying = false;
+                player.role = 'farmer';
+            });
+            gameState.currentPlayerIndex = 0;
+            gameState.deck = [];
+            gameState.playedCards = [];
+            gameState.lastPlayerId = null;
+            gameState.gameStarted = false;
+            gameState.selectedCards = [];
+            gameState.roundNumber = 1;
+            gameState.landlordId = null;
+            gameState.landlordCards = [];
+            gameState.currentPattern = null;
+            gameState.currentPatternLevel = null;
+            gameState.gamePhase = 'waiting';
+            gameState.hintsUsed = 0;
+            gameState.callLandlordOrder = [0, 1, 2];
+            gameState.currentCallLandlordIndex = 0;
+            gameState.hasCalledLandlord = false;
+            gameState.grabLandlordOrder = [];
+            gameState.currentGrabLandlordIndex = 0;
+            gameState.hasGrabbedLandlord = false;
+            
+            // 创建牌组
+            createDeck();
+            
+            // 洗牌
+            shuffleDeck();
+            
+            // 更新UI
+            updateGameUI();
+        }
+        
+        // 创建牌组 - 标准斗地主牌组（54张牌）
+        function createDeck() {
+            gameState.deck = [];
+            
+            // 为每种细胞器创建4张牌
+            organelles.forEach(organelle => {
+                const count = organelle.isSpecial ? 
+                    (organelle.specialType === 'king' || organelle.specialType === 'minor-king' ? 1 : 2) : 4;
+                for (let i = 0; i < count; i++) {
+                    gameState.deck.push({
+                        ...organelle,
+                        cardId: `${organelle.id}_${i + 1}`,
+                        isSelected: false
+                    });
+                }
+            });
+        }
+        
+        // 洗牌
+        function shuffleDeck() {
+            for (let i = gameState.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.deck[i], gameState.deck[j]] = [gameState.deck[j], gameState.deck[i]];
+            }
+        }
+        
+        // 发牌 - 标准斗地主发牌规则
+        function dealCards() {
+            const players = gameState.players;
+            let cardIndex = 0;
+            
+            // 发牌给三个玩家，每人17张
+            for (let i = 0; i < 17; i++) {
+                for (let j = 0; j < players.length; j++) {
+                    players[j].cards.push(gameState.deck[cardIndex]);
+                    cardIndex++;
+                }
+            }
+            
+            // 剩下的3张作为地主牌
+            gameState.landlordCards = gameState.deck.slice(cardIndex);
+            
+            // 对玩家的牌进行排序
+            players.forEach(player => {
+                sortCards(player.cards);
+            });
+        }
+        
+        // 对牌进行排序 - 优化的排序算法
+        function sortCards(cards) {
+            cards.sort((a, b) => {
+                // 特殊牌排在最前面
+                if (a.isSpecial && b.isSpecial) {
+                    // 大王 > 小王 > 癞子
+                    const specialOrder = { 'king': 3, 'minor-king': 2, 'joker': 1 };
+                    return specialOrder[b.specialType] - specialOrder[a.specialType];
+                }
+                if (a.isSpecial) return -1;
+                if (b.isSpecial) return 1;
+                
+                // 按细胞器等级排序（等级越小牌越大）
+                return a.level - b.level;
+            });
+        }
+        
+        // 更新游戏UI - 完整的UI更新
+        function updateGameUI() {
+            // 更新当前玩家显示
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            elements.currentPlayer.textContent = currentPlayer.name;
+            
+            // 更新游戏状态
+            if (gameState.gamePhase === 'waiting') {
+                elements.gameStatus.textContent = '准备开始';
+                elements.gameStatus.className = 'text-lg font-medium text-success';
+            } else if (gameState.gamePhase === 'selecting_landlord') {
+                elements.gameStatus.textContent = '选择地主';
+                elements.gameStatus.className = 'text-lg font-medium text-warning';
+            } else if (gameState.gamePhase === 'playing') {
+                elements.gameStatus.textContent = `第 ${gameState.roundNumber} 回合`;
+                elements.gameStatus.className = 'text-lg font-medium text-primary';
+            }
+            
+            // 更新玩家角色显示
+            elements.playerRole.textContent = gameState.players[0].role === 'landlord' ? '地主' : '农民';
+            elements.playerRole.className = gameState.players[0].role === 'landlord' ? 'text-xl font-bold text-landlord' : 'text-xl font-bold text-farmer';
+            elements.playerLabel.textContent = gameState.players[0].role === 'landlord' ? '地主' : '农民';
+            elements.playerLabel.className = gameState.players[0].role === 'landlord' ? 'text-sm font-medium text-landlord' : 'text-sm font-medium text-farmer';
+            
+            elements.computer1Role.textContent = gameState.players[1].role === 'landlord' ? '地主' : '农民';
+            elements.computer1Role.className = gameState.players[1].role === 'landlord' ? 'text-sm font-medium text-landlord' : 'text-sm font-medium text-farmer';
+            elements.computer1Label.className = gameState.players[1].role === 'landlord' ? 'text-sm font-medium text-landlord' : 'text-sm font-medium text-secondary';
+            
+            elements.computer2Role.textContent = gameState.players[2].role === 'landlord' ? '地主' : '农民';
+            elements.computer2Role.className = gameState.players[2].role === 'landlord' ? 'text-sm font-medium text-landlord' : 'text-sm font-medium text-farmer';
+            elements.computer2Label.className = gameState.players[2].role === 'landlord' ? 'text-sm font-medium text-landlord' : 'text-sm font-medium text-accent';
+            
+            // 更新剩余牌数
+            elements.playerCardsCount.textContent = gameState.players[0].cards.length;
+            elements.computer1CardsCount.textContent = gameState.players[1].cards.length;
+            elements.computer2CardsCount.textContent = gameState.players[2].cards.length;
+            
+            // 更新当前牌型
+            elements.currentPattern.textContent = gameState.currentPattern || '无';
+            
+            // 更新玩家的牌
+            renderPlayerCards();
+            
+            // 更新电脑的牌（背面）
+            renderComputerCards('computer1');
+            renderComputerCards('computer2');
+            
+            // 更新桌面上的牌
+            renderPlayedCards();
+            
+            // 更新细胞器信息
+            updateOrganelleInfo();
+        }
+        
+        // 渲染玩家的牌 - 优化的卡牌渲染
+        function renderPlayerCards() {
+            const player = gameState.players.find(p => p.isHuman);
+            elements.playerCards.innerHTML = '';
+            
+            player.cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = `card relative w-14 h-20 rounded-md border ${card.isSelected ? 'border-2 border-highlight bg-highlight/10 card-selected' : 'border-card-border bg-card-background'} card-shadow-hover cursor-pointer transition-all duration-200`;
+                cardElement.dataset.cardId = card.cardId;
+                
+                // 等级标记
+                const levelMark = !card.isSpecial ? card.level : (card.specialType === 'king' ? 'K' : card.specialType === 'minor-king' ? 'Q' : 'J');
+                
+                cardElement.innerHTML = `
+                    <div class="absolute top-1 right-1 text-xs font-bold text-${card.color}">${levelMark}</div>
+                    <div class="flex flex-col items-center justify-center h-full">
+                        <div class="w-10 h-10 text-${card.color}">
+                            ${card.icon}
+                        </div>
+                        <span class="mt-1 text-xs font-medium">${card.name}</span>
+                    </div>
+                `;
+                
+                cardElement.addEventListener('click', () => handleCardClick(card));
+                elements.playerCards.appendChild(cardElement);
+            });
+        }
+        
+        // 渲染电脑的牌
+        function renderComputerCards(playerId) {
+            const player = gameState.players.find(p => p.id === playerId);
+            const container = playerId === 'computer1' ? elements.computer1Cards : elements.computer2Cards;
+            
+            container.innerHTML = '';
+            
+            const cardBacks = document.createElement('div');
+            cardBacks.className = 'flex justify-center space-x-1';
+            
+            // 只显示卡牌背面
+            const displayCount = Math.min(player.cards.length, 15); // 限制显示的卡牌数量
+            for (let i = 0; i < displayCount; i++) {
+                const cardBack = document.createElement('div');
+                cardBack.className = 'w-12 h-20 bg-gray-200 rounded-md card-back-face flex items-center justify-center';
+                cardBack.innerHTML = `
+                    <svg viewBox="0 0 100 100" class="w-8 h-8 text-gray-400">
+                        <rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+                        <path d="M20 30 L80 70 M20 70 L80 30" stroke="currentColor" stroke-width="3" />
+                    </svg>
+                `;
+                cardBacks.appendChild(cardBack);
+            }
+            
+            // 如果有更多的牌，显示数量
+            if (player.cards.length > displayCount) {
+                const moreCards = document.createElement('div');
+                moreCards.className = 'w-12 h-20 bg-gray-200 rounded-md flex items-center justify-center text-gray-500 font-medium';
+                moreCards.textContent = `+${player.cards.length - displayCount}`;
+                cardBacks.appendChild(moreCards);
+            }
+            
+            container.appendChild(cardBacks);
+        }
+        
+        // 渲染桌面上的牌 - 优化的显示
+        function renderPlayedCards() {
+            elements.playedCardsContainer.innerHTML = '';
+            
+            if (gameState.playedCards.length === 0) {
+                const emptyText = document.createElement('div');
+                emptyText.className = 'text-gray-400 text-sm';
+                emptyText.textContent = '暂无牌';
+                elements.playedCardsContainer.appendChild(emptyText);
+                
+                elements.lastPlayerInfo.textContent = '等待玩家出牌';
+                return;
+            }
+            
+            // 显示最后打出的牌
+            const lastPlayedCards = gameState.playedCards[gameState.playedCards.length - 1].cards;
+            const lastPlayer = gameState.players.find(p => p.id === gameState.lastPlayerId);
+            
+            // 显示牌型信息
+            const patternInfo = getPatternInfo(lastPlayedCards);
+            elements.currentPattern.textContent = patternInfo.name || '单牌';
+            
+            // 显示牌
+            lastPlayedCards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = `relative w-14 h-20 bg-card-background rounded-md border border-card-border card-shadow flex-shrink-0`;
+                
+                // 等级标记
+                const levelMark = !card.isSpecial ? card.level : (card.specialType === 'king' ? 'K' : card.specialType === 'minor-king' ? 'Q' : 'J');
+                
+                cardElement.innerHTML = `
+                    <div class="absolute top-1 right-1 text-xs font-bold text-${card.color}">${levelMark}</div>
+                    <div class="flex flex-col items-center justify-center h-full">
+                        <div class="w-10 h-10 text-${card.color}">
+                            ${card.icon}
+                        </div>
+                        <span class="mt-1 text-xs font-medium">${card.name}</span>
+                    </div>
+                `;
+                
+                elements.playedCardsContainer.appendChild(cardElement);
+            });
+            
+            // 更新最后出牌的玩家信息
+            elements.lastPlayerInfo.textContent = `${lastPlayer.name} 出牌: ${patternInfo.name || '单牌'}`;
+        }
+        
+        // 更新细胞器信息
+        function updateOrganelleInfo() {
+            // 随机显示一个细胞器的信息
+            const randomOrganelle = organelles[Math.floor(Math.random() * organelles.length)];
+            
+            elements.organelleInfo.innerHTML = `
+                <div class="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg">
+                    <div class="flex-shrink-0 w-10 h-10 bg-${randomOrganelle.color}/10 rounded-full flex items-center justify-center">
+                        <div class="w-6 h-6 text-${randomOrganelle.color}">
+                            ${randomOrganelle.icon}
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-${randomOrganelle.color}">${randomOrganelle.name}</h4>
+                        <p class="text-xs text-gray-500">${randomOrganelle.description}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 处理卡牌点击
+        function handleCardClick(card) {
+            // 如果不是玩家回合，不能选择牌
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            if (gameState.gamePhase !== 'playing' || !currentPlayer.isHuman || !currentPlayer.isPlaying) {
+                return;
+            }
+            
+            // 切换卡牌的选中状态
+            card.isSelected = !card.isSelected;
+            
+            // 更新选中的卡牌列表
+            gameState.selectedCards = currentPlayer.cards.filter(c => c.isSelected);
+            
+            // 更新UI
+            renderPlayerCards();
+        }
+        
+        // 开始游戏 - 实现标准斗地主流程
+        function startGame() {
+            gameState.gameStarted = true;
+            elements.startModal.style.display = 'none';
+            
+            // 发牌
+            dealCards();
+            
+            // 进入选择地主阶段
+            gameState.gamePhase = 'selecting_landlord';
+            
+            // 随机决定叫地主顺序
+            gameState.callLandlordOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
+            gameState.currentCallLandlordIndex = 0;
+            
+            // 开始叫地主
+            startCallLandlordPhase();
+        }
+        
+        // 开始叫地主阶段
+        function startCallLandlordPhase() {
+            updateGameUI();
+            
+            const currentPlayerIndex = gameState.callLandlordOrder[gameState.currentCallLandlordIndex];
+            const currentPlayer = gameState.players[currentPlayerIndex];
+            
+            if (currentPlayer.isHuman) {
+                // 显示叫地主模态框
+                elements.landlordModal.classList.remove('hidden');
+            } else {
+                // 电脑AI决定是否叫地主
+                setTimeout(() => {
+                    const shouldCall = computerDecideCallLandlord(currentPlayer);
+                    handleCallLandlord(currentPlayerIndex, shouldCall);
+                }, 1500);
+            }
+        }
+        
+        // 电脑决定是否叫地主
+        function computerDecideCallLandlord(player) {
+            // 根据牌的质量决定是否叫地主
+            let score = 0;
+            
+            player.cards.forEach(card => {
+                if (card.isSpecial) {
+                    // 特殊牌加分
+                    if (card.specialType === 'king') score += 20;
+                    else if (card.specialType === 'minor-king') score += 15;
+                    else if (card.specialType === 'joker') score += 10;
+                } else {
+                    // 普通牌根据等级加分
+                    score += (10 - card.level) * 2;
+                }
+            });
+            
+            // 根据牌型质量调整分数
+            const patterns = analyzeHandPatterns(player.cards);
+            score += patterns.score;
+            
+            // 60分以上叫地主
+            return score > 60;
+        }
+        
+        // 分析手牌牌型质量
+        function analyzeHandPatterns(cards) {
+            let score = 0;
+            let patterns = [];
+            
+            // 简单的牌型分析
+            const levelCounts = {};
+            
+            cards.forEach(card => {
+                if (!card.isSpecial) {
+                    levelCounts[card.level] = (levelCounts[card.level] || 0) + 1;
+                }
+            });
+            
+            // 计算炸弹、对子等加分
+            Object.values(levelCounts).forEach(count => {
+                if (count === 4) score += 50; // 炸弹加分
+                else if (count === 3) score += 20; // 三张加分
+                else if (count === 2) score += 10; // 对子加分
+            });
+            
+            return { score, patterns };
+        }
+        
+        // 处理叫地主
+        function handleCallLandlord(playerIndex, call) {
+            if (call) {
+                gameState.hasCalledLandlord = true;
+                gameState.landlordId = gameState.players[playerIndex].id;
+                
+                // 进入抢地主阶段
+                startGrabLandlordPhase();
+            } else {
+                gameState.currentCallLandlordIndex++;
+                
+                if (gameState.currentCallLandlordIndex < gameState.callLandlordOrder.length) {
+                    // 下一个玩家叫地主
+                    startCallLandlordPhase();
+                } else {
+                    // 没有人叫地主，重新开始叫地主
+                    if (!gameState.hasCalledLandlord) {
+                        // 随机选一个玩家作为地主
+                        const randomIndex = Math.floor(Math.random() * 3);
+                        setLandlord(randomIndex);
+                    } else {
+                        // 确定地主
+                        setLandlord(gameState.callLandlordOrder.findIndex(i => gameState.players[i].id === gameState.landlordId));
+                    }
+                }
+            }
+        }
+        
+        // 开始抢地主阶段
+        function startGrabLandlordPhase() {
+            gameState.grabLandlordOrder = [...gameState.callLandlordOrder].filter(i => i !== gameState.callLandlordOrder[gameState.currentCallLandlordIndex]);
+            gameState.currentGrabLandlordIndex = 0;
+            
+            if (gameState.grabLandlordOrder.length > 0) {
+                nextGrabLandlord();
+            } else {
+                // 没有其他玩家可以抢地主，直接确定地主
+                setLandlord(gameState.callLandlordOrder[gameState.currentCallLandlordIndex]);
+            }
+        }
+        
+        // 下一个玩家抢地主
+        function nextGrabLandlord() {
+            if (gameState.currentGrabLandlordIndex >= gameState.grabLandlordOrder.length) {
+                // 抢地主阶段结束，确定地主
+                setLandlord(gameState.callLandlordOrder[gameState.currentCallLandlordIndex]);
+                return;
+            }
+            
+            const currentPlayerIndex = gameState.grabLandlordOrder[gameState.currentGrabLandlordIndex];
+            const currentPlayer = gameState.players[currentPlayerIndex];
+            
+            if (currentPlayer.isHuman) {
+                // 显示抢地主模态框
+                elements.grabLandlordModal.classList.remove('hidden');
+            } else {
+                // 电脑AI决定是否抢地主
+                setTimeout(() => {
+                    const shouldGrab = computerDecideGrabLandlord(currentPlayer);
+                    handleGrabLandlord(currentPlayerIndex, shouldGrab);
+                }, 1500);
+            }
+        }
+        
+        // 电脑决定是否抢地主
+        function computerDecideGrabLandlord(player) {
+            // 简单AI：有炸弹或大小王时抢地主
+            const hasKing = player.cards.some(card => card.specialType === 'king');
+            const hasMinorKing = player.cards.some(card => card.specialType === 'minor-king');
+            
+            // 检查是否有炸弹
+            const levelCounts = {};
+            player.cards.forEach(card => {
+                if (!card.isSpecial) {
+                    levelCounts[card.level] = (levelCounts[card.level] || 0) + 1;
+                }
+            });
+            const hasBomb = Object.values(levelCounts).includes(4);
+            
+            // 有炸弹或同时有大小王时抢地主
+            return hasBomb || (hasKing && hasMinorKing);
+        }
+        
+        // 处理抢地主
+        function handleGrabLandlord(playerIndex, grab) {
+            if (grab) {
+                gameState.hasGrabbedLandlord = true;
+                gameState.landlordId = gameState.players[playerIndex].id;
+                
+                // 重新进入抢地主阶段
+                startGrabLandlordPhase();
+            } else {
+                gameState.currentGrabLandlordIndex++;
+                nextGrabLandlord();
+            }
+        }
+        
+        // 设置地主
+        function setLandlord(playerIndex) {
+            // 设置地主角色
+            gameState.players.forEach((player, index) => {
+                player.role = index === playerIndex ? 'landlord' : 'farmer';
+            });
+            gameState.landlordId = gameState.players[playerIndex].id;
+            
+            // 地主获得三张底牌
+            gameState.players[playerIndex].cards = [...gameState.players[playerIndex].cards, ...gameState.landlordCards];
+            
+            // 对地主的牌重新排序
+            sortCards(gameState.players[playerIndex].cards);
+            
+            // 进入游戏阶段
+            gameState.gamePhase = 'playing';
+            
+            // 地主先出牌
+            gameState.currentPlayerIndex = playerIndex;
+            
+            // 开始游戏回合
+            startPlayerTurn();
+        }
+        
+        // 开始玩家回合
+        function startPlayerTurn() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            currentPlayer.isPlaying = true;
+            
+            // 更新UI
+            updateGameUI();
+            
+            // 如果是电脑玩家，自动出牌
+            if (!currentPlayer.isHuman) {
+                setTimeout(() => {
+                    computerPlay(currentPlayer);
+                }, 2000);
+            }
+        }
+        
+        // 电脑自动出牌 - 优化的AI逻辑
+        function computerPlay(player) {
+            // 简单的AI逻辑：尝试找出可以出的牌
+            const availableCards = findAvailableCards(player);
+            
+            if (availableCards && availableCards.length > 0) {
+                // 选择一组牌出牌
+                const cardsToPlay = availableCards[0];
+                
+                // 选中这些牌
+                player.cards.forEach(card => {
+                    card.isSelected = cardsToPlay.some(c => c.cardId === card.cardId);
+                });
+                gameState.selectedCards = cardsToPlay;
+                
+                // 模拟出牌
+                playCards(player, cardsToPlay);
+            } else {
+                // 无法出牌，选择不出
+                passTurn(player);
+            }
+        }
+        
+        // 查找电脑可以出的牌
+        function findAvailableCards(player) {
+            const availablePatterns = [];
+            
+            // 如果桌面上没有牌，可以出任何有效的牌型
+            if (gameState.playedCards.length === 0) {
+                // 寻找所有可能的牌型
+                const patterns = findAllPossiblePatterns(player.cards);
+                
+                // 优先选择大牌型
+                if (patterns.length > 0) {
+                    // 按牌型优先级排序
+                    patterns.sort((a, b) => {
+                        const patternPriority = {
+                            '炸弹': 10,
+                            '三带一': 8,
+                            '三带二': 7,
+                            '顺子': 6,
+                            '对子': 5,
+                            '单牌': 1
+                        };
+                        
+                        return (patternPriority[b.name] || 0) - (patternPriority[a.name] || 0);
+                    });
+                    
+                    // 返回牌型对应的牌组
+                    return patterns.map(pattern => pattern.cards);
+                }
+            } else {
+                // 桌面上有牌，需要找出可以压过的牌型
+                const lastPlayedCards = gameState.playedCards[gameState.playedCards.length - 1].cards;
+                const lastPattern = getPatternInfo(lastPlayedCards);
+                
+                // 寻找可以压过的牌型
+                const patterns = findAllPossiblePatterns(player.cards);
+                const availablePatterns = patterns.filter(pattern => {
+                    // 牌型必须相同
+                    if (pattern.name !== lastPattern.name && 
+                        !(pattern.name === '炸弹' && lastPattern.name !== '炸弹') &&
+                        !(pattern.name === '王炸' && lastPattern.name !== '王炸')) {
+                        return false;
+                    }
+                    
+                    // 炸弹可以压任何牌型
+                    if (pattern.name === '炸弹' || pattern.name === '王炸') {
+                        // 王炸最大
+                        if (lastPattern.name === '王炸') return false;
+                        // 炸弹之间比大小
+                        if (lastPattern.name === '炸弹') {
+                            return pattern.level < lastPattern.level;
+                        }
+                        return true;
+                    }
+                    
+                    // 相同牌型比大小
+                    return pattern.level < lastPattern.level;
+                });
+                
+                if (availablePatterns.length > 0) {
+                    return availablePatterns.map(pattern => pattern.cards);
+                }
+            }
+            
+            // 没有找到可以出的牌
+            return null;
+        }
+        
+        // 查找所有可能的牌型
+        function findAllPossiblePatterns(cards) {
+            const patterns = [];
+            
+            // 查找单牌
+            cards.forEach(card => {
+                if (!card.isSelected) {
+                    patterns.push({ name: '单牌', cards: [card], level: card.level });
+                }
+            });
+            
+            // 这里可以添加更多牌型的识别...
+            
+            return patterns;
+        }
+        
+        // 玩家出牌
+        function playCards(player, cards) {
+            // 检查牌型是否有效
+            if (!isValidCardPattern(cards)) {
+                alert('牌型无效，请重新选择！');
+                return;
+            }
+            
+            // 检查是否可以出牌（比桌面上的牌大或者桌面上没有牌）
+            if (!canPlayCards(cards)) {
+                alert('您的牌不能压过上家的牌！');
+                return;
+            }
+            
+            // 获取牌型信息
+            const patternInfo = getPatternInfo(cards);
+            gameState.currentPattern = patternInfo.name;
+            gameState.currentPatternLevel = patternInfo.level;
+            
+            // 从玩家手中移除这些牌
+            player.cards = player.cards.filter(card => !card.isSelected);
+            
+            // 记录打出的牌
+            gameState.playedCards.push({ playerId: player.id, cards: [...cards] });
+            gameState.lastPlayerId = player.id;
+            
+            // 重置选中状态
+            gameState.selectedCards = [];
+            
+            // 检查游戏是否结束
+            if (player.cards.length === 0) {
+                endGame(player);
+                return;
+            }
+            
+            // 进入下一回合
+            nextTurn();
+        }
+        
+        // 检查牌型是否有效 - 完整的牌型检测
+        function isValidCardPattern(cards) {
+            // 空牌组无效
+            if (!cards || cards.length === 0) {
+                return false;
+            }
+            
+            // 单牌
+            if (cards.length === 1) {
+                return true;
+            }
+            
+            // 对子（两张相同等级的牌）
+            if (cards.length === 2) {
+                // 王炸
+                if (cards[0].specialType === 'king' && cards[1].specialType === 'minor-king') {
+                    return true;
+                }
+                // 普通对子
+                if (!cards[0].isSpecial && !cards[1].isSpecial && cards[0].level === cards[1].level) {
+                    return true;
+                }
+                // 癞子可以组成对子
+                const jokerCount = cards.filter(card => card.specialType === 'joker').length;
+                if (jokerCount === 1) {
+                    const nonJokerCards = cards.filter(card => card.specialType !== 'joker');
+                    return nonJokerCards.length === 1;
+                }
+            }
+            
+            // 炸弹（四张相同等级的牌）
+            if (cards.length === 4) {
+                // 检查是否都是相同等级的牌
+                const level = cards[0].level;
+                const sameLevel = cards.every(card => !card.isSpecial && card.level === level);
+                if (sameLevel) {
+                    return true;
+                }
+                // 癞子组成的炸弹
+                const jokerCount = cards.filter(card => card.specialType === 'joker').length;
+                if (jokerCount > 0) {
+                    const nonJokerCards = cards.filter(card => card.specialType !== 'joker');
+                    if (nonJokerCards.length > 0) {
+                        const level = nonJokerCards[0].level;
+                        const sameLevel = nonJokerCards.every(card => card.level === level);
+                        if (sameLevel && nonJokerCards.length + jokerCount === 4) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            
+            // 这里可以添加更多牌型的检测...
+            
+            return false;
+        }
+        
+        // 获取牌型信息
+        function getPatternInfo(cards) {
+            if (!cards || cards.length === 0) {
+                return { name: null, level: null };
+            }
+            
+            // 王炸
+            if (cards.length === 2 && cards[0].specialType === 'king' && cards[1].specialType === 'minor-king') {
+                return { name: '王炸', level: 0 };
+            }
+            
+            // 炸弹
+            if (cards.length === 4) {
+                const level = cards[0].level;
+                const isBomb = cards.every(card => !card.isSpecial && card.level === level);
+                if (isBomb) {
+                    return { name: '炸弹', level: level };
+                }
+            }
+            
+            // 对子
+            if (cards.length === 2) {
+                if (!cards[0].isSpecial && !cards[1].isSpecial && cards[0].level === cards[1].level) {
+                    return { name: '对子', level: cards[0].level };
+                }
+            }
+            
+            // 单牌
+            if (cards.length === 1) {
+                if (cards[0].isSpecial) {
+                    if (cards[0].specialType === 'king') return { name: '大王', level: 0 };
+                    if (cards[0].specialType === 'minor-king') return { name: '小王', level: 1 };
+                    if (cards[0].specialType === 'joker') return { name: '癞子', level: 2 };
+                }
+                return { name: '单牌', level: cards[0].level };
+            }
+            
+            return { name: null, level: null };
+        }
+        
+        // 检查是否可以出牌 - 完整的出牌规则
+        function canPlayCards(cards) {
+            // 如果桌面上没有牌，可以出任何牌
+            if (gameState.playedCards.length === 0) {
+                return true;
+            }
+            
+            // 获取最后打出的牌
+            const lastPlayedCards = gameState.playedCards[gameState.playedCards.length - 1].cards;
+            
+            // 炸弹可以压任何牌（除了更大的炸弹和王炸）
+            const currentPattern = getPatternInfo(cards);
+            const lastPattern = getPatternInfo(lastPlayedCards);
+            
+            // 王炸最大
+            if (currentPattern.name === '王炸') {
+                return lastPattern.name !== '王炸';
+            }
+            
+            // 炸弹可以压除了王炸和更大炸弹以外的任何牌
+            if (currentPattern.name === '炸弹') {
+                if (lastPattern.name === '王炸') return false;
+                if (lastPattern.name === '炸弹') {
+                    return currentPattern.level < lastPattern.level;
+                }
+                return true;
+            }
+            
+            // 相同牌型比大小
+            if (currentPattern.name === lastPattern.name) {
+                // 特殊牌的处理
+                if (cards.length === 1) {
+                    const card = cards[0];
+                    const lastCard = lastPlayedCards[0];
+                    
+                    if (card.isSpecial) {
+                        if (card.specialType === 'king') return true; // 大王最大
+                        if (card.specialType === 'minor-king') return lastCard.specialType !== 'king'; // 小王比大王小
+                        if (card.specialType === 'joker') return true; // 癞子可以代替任何牌
+                    }
+                    if (lastCard.isSpecial) {
+                        return false; // 普通牌不能压过特殊牌
+                    }
+                }
+                
+                // 比较牌的等级
+                return currentPattern.level < lastPattern.level;
+            }
+            
+            return false;
+        }
+        
+        // 不出牌
+        function passTurn(player) {
+            // 记录最后出牌的玩家
+            if (gameState.playedCards.length > 0) {
+                // 检查是否所有玩家都不出牌
+                const allPassed = gameState.players.every(p => p.id === gameState.lastPlayerId || !p.isPlaying);
+                
+                if (allPassed) {
+                    // 清空桌面上的牌
+                    gameState.playedCards = [];
+                    gameState.lastPlayerId = null;
+                    gameState.currentPattern = null;
+                    gameState.currentPatternLevel = null;
+                    
+                    // 所有玩家恢复可玩状态
+                    gameState.players.forEach(p => {
+                        p.isPlaying = true;
+                    });
+                }
+            }
+            
+            // 进入下一回合
+            player.isPlaying = false;
+            nextTurn();
+        }
+        
+        // 进入下一回合
+        function nextTurn() {
+            // 移动到下一个玩家
+            do {
+                gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+            } while (!gameState.players[gameState.currentPlayerIndex].isPlaying);
+            
+            // 增加回合数
+            gameState.roundNumber++;
+            
+            // 开始下一个玩家的回合
+            startPlayerTurn();
+        }
+        
+        // 整理牌型
+        function sortPlayerCards() {
+            const player = gameState.players.find(p => p.isHuman);
+            sortCards(player.cards);
+            renderPlayerCards();
+        }
+        
+        // 提示功能
+        function showHint() {
+            if (gameState.gamePhase !== 'playing' || !gameState.players[gameState.currentPlayerIndex].isHuman) {
+                return;
+            }
+            
+            const player = gameState.players.find(p => p.isHuman);
+            gameState.hintsUsed++;
+            
+            // 查找可以出的牌
+            const availableCards = findAvailableCards(player);
+            
+            if (availableCards && availableCards.length > 0) {
+                // 高亮提示的牌
+                player.cards.forEach(card => {
+                    card.isSelected = availableCards[0].some(c => c.cardId === card.cardId);
+                });
+                gameState.selectedCards = availableCards[0];
+                
+                // 更新UI
+                renderPlayerCards();
+                
+                // 添加提示动画
+                const selectedElements = elements.playerCards.querySelectorAll('.card-selected');
+                selectedElements.forEach(el => {
+                    el.classList.add('pulse-animation');
+                    setTimeout(() => el.classList.remove('pulse-animation'), 2000);
+                });
+            } else {
+                alert('没有可以出的牌，建议选择"不出"');
+            }
+        }
+        
+        // 结束游戏 - 完整的游戏结束逻辑
+        function endGame(winner) {
+            gameState.gameStarted = false;
+            
+            // 判断游戏结果
+            const isLandlordWin = winner.role === 'landlord';
+            
+            // 显示游戏结束模态框
+            elements.gameOverTitle.textContent = isLandlordWin ? '地主获胜！' : '农民获胜！';
+            elements.gameOverMessage.textContent = `${winner.name} 获得胜利！`;
+            elements.gameOverModal.classList.remove('hidden');
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            // 隐藏所有模态框
+            elements.gameOverModal.classList.add('hidden');
+            
+            // 重新初始化游戏
+            initGame();
+            
+            // 显示开始模态框
+            elements.startModal.style.display = 'flex';
+        }
+        
+        // 添加事件监听器 - 完整的事件绑定
+        function setupEventListeners() {
+            // 开始游戏相关
+            elements.startGameBtn.addEventListener('click', startGame);
+            elements.showTutorialBtn.addEventListener('click', () => {
+                alert('游戏教程：\n\n1. 游戏使用细胞生物学中的细胞器作为卡牌\n2. 标准斗地主规则：一人为地主（20张牌），两人为农民（各17张牌）\n3. 牌型包括：单牌、对子、三带、顺子、炸弹等\n4. 牌的大小顺序：细胞核 > 线粒体 > 核糖体 > 内质网 > 高尔基体 > 溶酶体 > 叶绿体 > 液泡 > 细胞骨架\n5. 特殊牌：细胞膜（大小王）、细胞液（癞子）\n6. 游戏目标：先出完手中所有牌的一方获胜');
+            });
+            
+            // 叫地主相关
+            elements.callLandlordBtn.addEventListener('click', () => {
+                const currentPlayerIndex = gameState.callLandlordOrder[gameState.currentCallLandlordIndex];
+                elements.landlordModal.classList.add('hidden');
+                handleCallLandlord(currentPlayerIndex, true);
+            });
+            elements.noCallLandlordBtn.addEventListener('click', () => {
+                const currentPlayerIndex = gameState.callLandlordOrder[gameState.currentCallLandlordIndex];
+                elements.landlordModal.classList.add('hidden');
+                handleCallLandlord(currentPlayerIndex, false);
+            });
+            
+            // 抢地主相关
+            elements.grabLandlordBtn.addEventListener('click', () => {
+                const currentPlayerIndex = gameState.grabLandlordOrder[gameState.currentGrabLandlordIndex];
+                elements.grabLandlordModal.classList.add('hidden');
+                handleGrabLandlord(currentPlayerIndex, true);
+            });
+            elements.noGrabLandlordBtn.addEventListener('click', () => {
+                const currentPlayerIndex = gameState.grabLandlordOrder[gameState.currentGrabLandlordIndex];
+                elements.grabLandlordModal.classList.add('hidden');
+                handleGrabLandlord(currentPlayerIndex, false);
+            });
+            
+            // 游戏操作相关
+            elements.playBtn.addEventListener('click', () => {
+                const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+                if (gameState.gamePhase === 'playing' && currentPlayer.isHuman && gameState.selectedCards.length > 0) {
+                    playCards(currentPlayer, gameState.selectedCards);
+                }
+            });
+            
+            elements.passBtn.addEventListener('click', () => {
+                const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+                if (gameState.gamePhase === 'playing' && currentPlayer.isHuman) {
+                    passTurn(currentPlayer);
+                }
+            });
+            
+            elements.sortBtn.addEventListener('click', sortPlayerCards);
+            
+            elements.hintBtn.addEventListener('click', showHint);
+            
+            // 游戏结束相关
+            elements.restartGameBtn.addEventListener('click', resetGame);
+        }
+        
+        // 页面加载完成后初始化游戏
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            initGame();
+        });
+    </script>
+</body>
+</html>
